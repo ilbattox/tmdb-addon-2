@@ -21,6 +21,8 @@ This repository is a fork of [mrcanelas/tmdb-addon](https://github.com/mrcanelas
 - New `POST /api/stats/reset-users` endpoint to reset the unique-user counter (optional `ADMIN_TOKEN` protection via `x-admin-token` header), plus `DISABLE_USER_TRACKING=true` to disable counting entirely.
 - The user counter is hidden on the home page when it is `0`.
 - `docker-compose.yml` now bundles a **Redis service** (`tmdb-addon-redis` with persistent volume `tmdb-addon-redis-data`), overrides `REDIS_URL=redis://redis:6379`, and publishes the port from the `PORT` variable in `.env`.
+- Fixed `NO_CACHE=false` being treated as truthy (it disabled Redis/caching entirely); Redis is now actually used for release-date cache, user accounts and saved settings.
+- Catalog responses use a shorter client cache (`max-age=300`) instead of 24 hours, so filter/settings changes take effect quickly in Stremio. Release filter activity is logged (`[releaseFilter] ... digital=... minDays=...`).
 
 ![TMDB](https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg)
 

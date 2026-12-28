@@ -415,7 +415,8 @@ addon.get("/:catalogChoices?/catalog/:type/:id/:extra?.json", async function (re
     return;
   }
   const cacheOpts = {
-    cacheMaxAge: 1 * 24 * 60 * 60,
+    // Keep client-side catalog cache short so filter/settings changes take effect quickly
+    cacheMaxAge: 5 * 60,
     staleRevalidate: 7 * 24 * 60 * 60,
     staleError: 14 * 24 * 60 * 60,
   };

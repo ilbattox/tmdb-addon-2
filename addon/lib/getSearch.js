@@ -360,6 +360,7 @@ async function getSearch(id, type, language, query, config) {
   const applyReleaseFilterToSearch = !(config.applyReleaseFilterToSearch === "false" || config.applyReleaseFilterToSearch === false);
 
   if (isDigitalFilterMode && type === "movie" && applyReleaseFilterToSearch) {
+    const beforeDigital = searchResults.length;
     const digitalChecks = await rateLimitedMapFiltered(
       searchResults,
       async (item) => {
@@ -373,6 +374,7 @@ async function getSearch(id, type, language, query, config) {
     );
 
     searchResults = digitalChecks;
+    console.log(`[releaseFilter] search id=${id} digital filter kept ${searchResults.length}/${beforeDigital} (minDays=${config.digitalReleaseMinDays || 0})`);
   }
 
   // Cleanup: Remove tmdb_id if we added it, to clean up the response?

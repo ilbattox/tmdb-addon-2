@@ -25,7 +25,7 @@ const RAM_AGE_RATING_MAX_KEYS = parsePositiveInt(process.env.RAM_AGE_RATING_MAX_
 const RAM_USER_COUNTER_TTL = parsePositiveInt(process.env.RAM_USER_COUNTER_TTL, 86400); // 24 hours
 const RAM_USER_COUNTER_MAX_KEYS = parsePositiveInt(process.env.RAM_USER_COUNTER_MAX_KEYS, 100000);
 
-const NO_CACHE = process.env.NO_CACHE || false;
+const NO_CACHE = process.env.NO_CACHE === 'true' || process.env.NO_CACHE === '1';
 const REDIS_URL = process.env.REDIS_URL;
 const MONGODB_URI = process.env.MONGODB_URI;
 

@@ -13,6 +13,10 @@ async function getTrending(type, language, page, genre, config) {
   const isStrictMode = (config.strictRegionFilter === "true" || config.strictRegionFilter === true);
   const isDigitalFilterMode = (config.digitalReleaseFilter === "true" || config.digitalReleaseFilter === true);
   const region = language && language.split('-')[1] ? language.split('-')[1] : null;
+
+  if (type === "movie") {
+    console.log(`[releaseFilter] trending digital=${isDigitalFilterMode} minDays=${config.digitalReleaseMinDays || 0} strict=${isStrictMode}`);
+  }
   const needsExtraFetch = type === "movie" && (isStrictMode || isDigitalFilterMode);
 
   const MIN_RESULTS = 20;
@@ -55,6 +59,7 @@ async function getTrending(type, language, page, genre, config) {
     // Apply digital release filter for movies (independent from strict mode)
     // It applies on top of the strict region filter when both are enabled
     if (isDigitalFilterMode && type === "movie") {
+      const beforeDigital = metas.length;
       const digitalChecks = await rateLimitedMapFiltered(
         metas,
         async (meta) => {
@@ -68,6 +73,7 @@ async function getTrending(type, language, page, genre, config) {
       );
 
       metas = digitalChecks;
+      console.log(`[releaseFilter] trending digital filter kept ${metas.length}/${beforeDigital} (minDays=${config.digitalReleaseMinDays || 0})`);
     }
 
     return metas;

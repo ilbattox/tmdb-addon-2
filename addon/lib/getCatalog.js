@@ -32,6 +32,10 @@ async function getCatalog(type, language, page, id, genre, config) {
   const isDigitalFilterMode = (config.digitalReleaseFilter === "true" || config.digitalReleaseFilter === true);
   const userRegion = language && language.split('-')[1] ? language.split('-')[1] : null;
 
+  if (type === "movie") {
+    console.log(`[releaseFilter] catalog=${id} digital=${isDigitalFilterMode} minDays=${config.digitalReleaseMinDays || 0} strict=${isStrictMode} streaming=${isStreaming}`);
+  }
+
   // Helper function to fetch and filter results
   async function fetchAndFilter(params, regionForReleaseCheck) {
     const res = await fetchFunction(params);
@@ -64,6 +68,7 @@ async function getCatalog(type, language, page, id, genre, config) {
     // It applies on top of the strict region filter when both are enabled.
     // Skip for streaming catalogs since they already show only available content
     if (type === "movie" && isDigitalFilterMode && !isStreaming) {
+      const beforeDigital = metas.length;
       const digitalChecks = await rateLimitedMapFiltered(
         metas,
         async (meta) => {
@@ -77,6 +82,7 @@ async function getCatalog(type, language, page, id, genre, config) {
       );
 
       metas = digitalChecks;
+      console.log(`[releaseFilter] catalog=${id} digital filter kept ${metas.length}/${beforeDigital} (minDays=${config.digitalReleaseMinDays || 0})`);
     }
 
     return metas;
