@@ -39,51 +39,53 @@ async function getCatalog(type, language, page, id, genre, config) {
   // Helper function to fetch and filter results
   async function fetchAndFilter(params, regionForReleaseCheck) {
     const res = await fetchFunction(params);
+    let results = res.results;
 
-    let metas = await rateLimitedMapFiltered(
-      res.results,
-      item => getCatalogPreview(moviedb, item, type, language, genreList, config),
-      { batchSize: 5, delayMs: 200 }
-    );
+    // Filters run on the raw TMDB results (whose `id` is always the TMDB id) so they
+    // keep working even when "Return IMDb ID" rewrites meta.id to an IMDb id (tt...).
+    // Also avoids enriching movies that are going to be filtered out.
 
     // Apply strict region filtering for movies - check actual regional release dates
     // Skip for streaming catalogs since they already show only regionally available content
     if (type === "movie" && isStrictMode && regionForReleaseCheck && !isStreaming) {
-      const releaseChecks = await rateLimitedMapFiltered(
-        metas,
-        async (meta) => {
-          const tmdbId = meta.id ? parseInt(meta.id.replace('tmdb:', ''), 10) : null;
-          if (!tmdbId) return meta; // Keep if no ID
+      results = await rateLimitedMapFiltered(
+        results,
+        async (item) => {
+          const tmdbId = item.id ? parseInt(String(item.id).replace('tmdb:', ''), 10) : null;
+          if (!tmdbId) return item; // Keep if no ID
 
           const released = await isMovieReleasedInRegion(tmdbId, regionForReleaseCheck, config);
-          return released ? meta : null;
+          return released ? item : null;
         },
         { batchSize: 5, delayMs: 200 }
       );
-
-      metas = releaseChecks;
     }
 
     // Apply digital release filter for movies (global, any region) - independent from strict mode
     // It applies on top of the strict region filter when both are enabled.
     // Skip for streaming catalogs since they already show only available content
     if (type === "movie" && isDigitalFilterMode && !isStreaming) {
-      const beforeDigital = metas.length;
-      const digitalChecks = await rateLimitedMapFiltered(
-        metas,
-        async (meta) => {
-          const tmdbId = meta.id ? parseInt(meta.id.replace('tmdb:', ''), 10) : null;
-          if (!tmdbId) return meta; // Keep if no ID
+      const beforeDigital = results.length;
+      results = await rateLimitedMapFiltered(
+        results,
+        async (item) => {
+          const tmdbId = item.id ? parseInt(String(item.id).replace('tmdb:', ''), 10) : null;
+          if (!tmdbId) return item; // Keep if no ID
 
           const released = await isMovieReleasedDigitally(tmdbId, config);
-          return released ? meta : null;
+          return released ? item : null;
         },
         { batchSize: 5, delayMs: 200 }
       );
 
-      metas = digitalChecks;
-      console.log(`[releaseFilter] catalog=${id} digital filter kept ${metas.length}/${beforeDigital} (minDays=${config.digitalReleaseMinDays || 0})`);
+      console.log(`[releaseFilter] catalog=${id} digital filter kept ${results.length}/${beforeDigital} (minDays=${config.digitalReleaseMinDays || 0})`);
     }
+
+    const metas = await rateLimitedMapFiltered(
+      results,
+      item => getCatalogPreview(moviedb, item, type, language, genreList, config),
+      { batchSize: 5, delayMs: 200 }
+    );
 
     return metas;
   }
