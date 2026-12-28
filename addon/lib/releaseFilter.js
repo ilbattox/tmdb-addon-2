@@ -8,6 +8,64 @@ const { cache } = require("./getCache");
 
 const RELEASE_KEY_PREFIX = 'tmdb-addon|release';
 const RELEASE_TTL = 6 * 60 * 60; // 6 hours in seconds
+const DIGITAL_RELEASE_TYPES = [4, 5, 6]; // Digital, Physical, TV
+const THEATRICAL_RELEASE_TYPE = 3;
+
+/**
+ * Parse the minimum number of days since release from the addon config.
+ * 0 (or missing/invalid) disables the minimum age threshold.
+ * @param {Object} [config={}] - Addon configuration
+ * @returns {number} - Minimum days since release
+ */
+function parseReleaseMinDays(config = {}) {
+    const raw = config.digitalReleaseMinDays;
+    const days = parseInt(raw, 10);
+    return Number.isFinite(days) && days > 0 ? days : 0;
+}
+
+function getDateDaysAgo(today, days) {
+    const date = new Date(`${today}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() - days);
+    return date.toISOString().split('T')[0];
+}
+
+/**
+ * Find the earliest release date (YYYY-MM-DD) matching the given release types across all regions
+ * @param {Object} releaseDates - TMDB movieReleaseDates response
+ * @param {number[]} releaseTypes - TMDB release types to consider
+ * @returns {string|null} - Earliest release date or null
+ */
+function getEarliestReleaseDate(releaseDates, releaseTypes) {
+    let earliest = null;
+
+    for (const regionData of releaseDates.results) {
+        if (!regionData.release_dates) continue;
+
+        for (const rd of regionData.release_dates) {
+            if (!rd.release_date || !releaseTypes.includes(rd.type)) continue;
+
+            const releaseDate = rd.release_date.split('T')[0];
+            if (!earliest || releaseDate < earliest) {
+                earliest = releaseDate;
+            }
+        }
+    }
+
+    return earliest;
+}
+
+/**
+ * Check if a release date is in the past and at least minDays old.
+ * @param {string|null} releaseDate - Release date (YYYY-MM-DD)
+ * @param {string} today - Today's date (YYYY-MM-DD)
+ * @param {number} minDays - Minimum days since release (0 = no threshold)
+ * @returns {boolean}
+ */
+function isReleaseOldEnough(releaseDate, today, minDays) {
+    if (!releaseDate || releaseDate > today) return false;
+    if (minDays <= 0) return true;
+    return releaseDate <= getDateDaysAgo(today, minDays);
+}
 
 /**
  * Get release dates for a movie (with Redis caching)
@@ -88,7 +146,10 @@ async function isMovieReleasedInRegion(movieId, region, config = {}) {
 
 /**
  * Check if a movie has been released digitally (globally, any region)
- * @param {number} movieId - TMDB movie ID
+ * and is at least `digitalReleaseMinDays` days old (0 = no minimum age).
+ * Movies without digital release data are excluded by default.
+ * When digital data is missing but a minimum age is configured, the theatrical
+ * release date is used as a fallback.
  * @param {number} movieId - TMDB movie ID
  * @param {Object} [config={}] - Addon configuration
  * @returns {Promise<boolean>} - true if released digitally anywhere, false otherwise
@@ -96,24 +157,31 @@ async function isMovieReleasedInRegion(movieId, region, config = {}) {
 async function isMovieReleasedDigitally(movieId, config = {}) {
     try {
         const today = new Date().toISOString().split('T')[0];
+        const minDays = parseReleaseMinDays(config);
         const releaseDates = await getReleaseDates(movieId, config);
 
-        if (!releaseDates || !releaseDates.results) return true;
-
-        const digitalReleaseTypes = [4, 5, 6]; // Digital, Physical, TV
-
-        for (const regionData of releaseDates.results) {
-            if (!regionData.release_dates) continue;
-
-            const hasDigitalRelease = regionData.release_dates.some(rd => {
-                const releaseDate = rd.release_date ? rd.release_date.split('T')[0] : null;
-                if (!releaseDate) return false;
-                return releaseDate <= today && digitalReleaseTypes.includes(rd.type);
-            });
-
-            if (hasDigitalRelease) return true;
+        if (!releaseDates || !releaseDates.results) {
+            console.warn(`No digital release data for movie ${movieId}; excluding by default`);
+            return false;
         }
 
+        const digitalReleaseDate = getEarliestReleaseDate(releaseDates, DIGITAL_RELEASE_TYPES);
+
+        if (digitalReleaseDate) {
+            return isReleaseOldEnough(digitalReleaseDate, today, minDays);
+        }
+
+        // No digital release data: when a minimum release age is configured,
+        // fall back to the theatrical release date
+        if (minDays > 0) {
+            const theatricalReleaseDate = getEarliestReleaseDate(releaseDates, [THEATRICAL_RELEASE_TYPE]);
+
+            if (theatricalReleaseDate) {
+                return isReleaseOldEnough(theatricalReleaseDate, today, minDays);
+            }
+        }
+
+        console.warn(`No digital release data for movie ${movieId}; excluding by default`);
         return false;
     } catch (error) {
         console.error(`Error checking digital release for movie ${movieId}:`, error.message);
@@ -121,4 +189,11 @@ async function isMovieReleasedDigitally(movieId, config = {}) {
     }
 }
 
-module.exports = { isMovieReleasedInRegion, isMovieReleasedDigitally };
+module.exports = {
+    isMovieReleasedInRegion,
+    isMovieReleasedDigitally,
+    parseReleaseMinDays,
+    getDateDaysAgo,
+    getEarliestReleaseDate,
+    isReleaseOldEnough
+};

@@ -1,4 +1,5 @@
 import MultiActionButton from "@/components/MultiActionButton";
+import { AccountMenu } from "@/components/AccountMenu";
 import { Home, GalleryVerticalEnd, Puzzle, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { KoFiDialog } from "react-kofi";
@@ -26,22 +27,26 @@ export function Sidebar({ isOpen, setIsOpen, currentPage, setCurrentPage }: Side
     <>
       <div
         className={cn(
-          "fixed inset-y-0 left-0 z-40 bg-sidebar transform transition-transform duration-200 ease-in-out",
+          "fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] border-r border-white/10 bg-gradient-to-b from-[#0c2138] via-sidebar to-[#081a2e] shadow-2xl transform transition-transform duration-200 ease-in-out",
           isOpen ? "translate-x-0" : "-translate-x-full",
           "md:translate-x-0"
         )}
       >
-        <div className="flex flex-col min-h-screen py-6 space-y-10">
-          <div className="flex items-center gap-2 mx-6 mt-10">
+        <div className="flex h-screen flex-col py-6">
+          <div className="mx-5 flex items-center gap-3">
             <img
-              src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg"
+              src="/logo.png"
               alt="TMDB Logo"
-              className="w-60"
+              className="h-12 w-12 rounded-xl shadow-lg shadow-black/30 ring-1 ring-white/10"
             />
+            <div className="leading-tight">
+              <p className="text-sm font-semibold text-white">TMDB Addon</p>
+              <p className="text-[11px] text-slate-400">for Stremio</p>
+            </div>
           </div>
 
-          <nav className="flex-1">
-            <ul>
+          <nav className="mt-8 flex-1 overflow-y-auto">
+            <ul className="space-y-1 px-3">
               {menuItems.map((item) => (
                 <li key={item.label}>
                   <button
@@ -50,12 +55,13 @@ export function Sidebar({ isOpen, setIsOpen, currentPage, setCurrentPage }: Side
                       setIsOpen(false);
                     }}
                     className={cn(
-                      "flex items-center w-full px-6 py-2 mt-4 text-gray-500 hover:bg-gray-700 hover:bg-opacity-25 hover:text-gray-100",
-                      currentPage === item.id &&
-                        "bg-gray-700 text-gray-100"
+                      "flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all",
+                      currentPage === item.id
+                        ? "bg-gradient-to-r from-primary/25 to-primary/5 text-white ring-1 ring-primary/30"
+                        : "text-slate-400 hover:bg-white/5 hover:text-white"
                     )}
                   >
-                    <item.icon className="w-5 h-5 mr-2" />
+                    <item.icon className="h-5 w-5" />
                     {item.label}
                   </button>
                 </li>
@@ -63,7 +69,8 @@ export function Sidebar({ isOpen, setIsOpen, currentPage, setCurrentPage }: Side
             </ul>
           </nav>
 
-          <div className="p-6 grid place-items-center space-y-3">
+          <div className="space-y-3 px-4 pb-4">
+            <AccountMenu variant="sidebar" />
             <MultiActionButton />
             <KoFiDialog
               color="#01b4e4"
@@ -81,7 +88,7 @@ export function Sidebar({ isOpen, setIsOpen, currentPage, setCurrentPage }: Side
 
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm md:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}

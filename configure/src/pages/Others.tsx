@@ -15,16 +15,18 @@ const Others = () => {
   const { castCount, setCastCount } = useConfig();
   const { strictRegionFilter, setStrictRegionFilter } = useConfig();
   const { digitalReleaseFilter, setDigitalReleaseFilter } = useConfig();
+  const { digitalReleaseMinDays, setDigitalReleaseMinDays } = useConfig();
+  const { applyReleaseFilterToSearch, setApplyReleaseFilterToSearch } = useConfig();
 
   return (
-    <main className="md:p-12 px-2 py-12">
-      <div className="flex flex-col mb-6">
-        <h1 className="text-xl font-semibold mb-1">Addon Settings</h1>
-        <p className="text-gray-500 text-sm">
+    <main className="px-1 py-8 sm:px-2">
+      <div className="mb-8 flex flex-col">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Addon Settings</h1>
+        <p className="mt-1 text-sm text-slate-500">
           Customize the addon settings to suit your needs.
         </p>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         <SearchToggle />
         <Card className="flex flex-row items-center justify-between p-6">
           <div className="space-y-0.5">
@@ -85,10 +87,44 @@ const Others = () => {
               Digital Release Filter
             </h1>
             <p className="text-gray-500 text-sm">
-              Hide movies that haven't been released digitally yet. This filters out movies that are only in theaters or haven't been released at all. Applies to movie catalogs only.
+              Hide movies that haven't been released digitally yet. This filters out movies that are only in theaters or haven't been released at all. Movies without digital release data are excluded by default. Applies to movie catalogs only.
             </p>
           </div>
           <Switch checked={digitalReleaseFilter} onCheckedChange={setDigitalReleaseFilter} />
+        </Card>
+        <Card className="flex flex-row items-center justify-between p-4 sm:p-6 hover:shadow-lg transition-shadow cursor-pointer">
+          <div className="space-y-0.5">
+            <h1 className="text-sm font-semibold mb-1">
+              Minimum days since release
+            </h1>
+            <p className="text-gray-500 text-sm">
+              With the Digital Release Filter active, hide movies released (digitally, or in cinemas when digital data is missing) less than this many days ago. 0 disables the threshold.
+            </p>
+          </div>
+          <select
+            className="border rounded px-2 py-1 text-sm"
+            value={digitalReleaseMinDays}
+            onChange={e => setDigitalReleaseMinDays(Number(e.target.value))}
+          >
+            <option value={0}>Disabled (0)</option>
+            <option value={30}>30 days</option>
+            <option value={60}>60 days</option>
+            <option value={90}>90 days</option>
+            <option value={120}>120 days</option>
+            <option value={180}>180 days</option>
+            <option value={365}>365 days</option>
+          </select>
+        </Card>
+        <Card className="flex flex-row items-center justify-between p-4 sm:p-6 hover:shadow-lg transition-shadow cursor-pointer">
+          <div className="space-y-0.5">
+            <h1 className="text-sm font-semibold mb-1">
+              Apply release filter to search results
+            </h1>
+            <p className="text-gray-500 text-sm">
+              When enabled, the Digital Release Filter (including the minimum days threshold) is also applied to search results. Disable it to show all search results without release filtering.
+            </p>
+          </div>
+          <Switch checked={applyReleaseFilterToSearch} onCheckedChange={setApplyReleaseFilterToSearch} />
         </Card>
         <Card className="flex flex-row items-center justify-between p-4 sm:p-6 hover:shadow-lg transition-shadow cursor-pointer">
           <div className="space-y-0.5">

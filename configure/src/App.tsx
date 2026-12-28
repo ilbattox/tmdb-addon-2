@@ -13,11 +13,20 @@ import { Header } from "@/components/Header";
 import { useState, useEffect } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ConfigProvider } from "@/contexts/ConfigContext";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { SettingsSync } from "@/components/SettingsSync";
 
 const queryClient = new QueryClient();
 
 const pages = ["home", "catalogs", "integrations", "others"] as const;
 type Page = (typeof pages)[number];
+
+const pageTitles: Record<Page, string> = {
+  home: "Home",
+  catalogs: "Catalogs",
+  integrations: "Integrations",
+  others: "Addon Settings",
+};
 
 const getPageFromHash = (): Page => {
   const page = window.location.hash.replace("#", "");
@@ -64,19 +73,26 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   const isHome = currentPage === "home";
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <Sidebar 
-        isOpen={isOpen} 
-        setIsOpen={setIsOpen} 
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-cyan-50/70">
+      <Sidebar
+        isOpen={isOpen}
+        setIsOpen={setIsOpen}
         currentPage={currentPage}
         setCurrentPage={handlePageChange}
       />
-      <div className="flex-1 flex flex-col md:pl-64 h-screen">
+      <div className="flex h-screen flex-1 flex-col md:pl-72">
         {(!isHome || window.innerWidth < 768) && (
-          <Header isOpen={isOpen} toggleSidebar={toggleSidebar} isHome={isHome} />
+          <Header
+            isOpen={isOpen}
+            toggleSidebar={toggleSidebar}
+            isHome={isHome}
+            title={pageTitles[currentPage]}
+          />
         )}
-        <ScrollArea className="flex-1 px-4 sm:px-6 md:px-8 lg:px-12">
-          {renderPage()}
+        <ScrollArea className="flex-1">
+          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+            {renderPage()}
+          </div>
         </ScrollArea>
       </div>
     </div>
@@ -100,26 +116,32 @@ const App = () => {
 
   if (isOAuthCallback) {
     return (
-      <ConfigProvider>
-        <QueryClientProvider client={queryClient}>
-          <OAuthCallback />
-        </QueryClientProvider>
-      </ConfigProvider>
+      <AuthProvider>
+        <ConfigProvider>
+          <SettingsSync />
+          <QueryClientProvider client={queryClient}>
+            <OAuthCallback />
+          </QueryClientProvider>
+        </ConfigProvider>
+      </AuthProvider>
     );
   }
 
   return (
-    <ConfigProvider>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <Layout>
-            <Home />
-          </Layout>
-        </TooltipProvider>
-      </QueryClientProvider>
-    </ConfigProvider>
+    <AuthProvider>
+      <ConfigProvider>
+        <SettingsSync />
+        <QueryClientProvider client={queryClient}>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <Layout>
+              <Home />
+            </Layout>
+          </TooltipProvider>
+        </QueryClientProvider>
+      </ConfigProvider>
+    </AuthProvider>
   );
 };
 

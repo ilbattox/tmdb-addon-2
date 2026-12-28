@@ -6,6 +6,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { IntegrationDialog } from "./IntegrationDialog";
+import { handleImageFallback } from "./SortableCatalogCard";
 
 interface IntegrationCardProps {
   id: string;
@@ -18,17 +19,24 @@ export function IntegrationCard({ id, name, icon, description }: IntegrationCard
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Card className="p-4 sm:p-6 hover:shadow-lg transition-shadow cursor-pointer h-full">
-          <div className="flex flex-col h-full">
-            <div className="flex flex-col items-center text-center flex-1">
-              <img src={icon} alt={name} className="w-10 h-10 sm:w-12 sm:h-12 mb-3 sm:mb-4" />
-              <h3 className="font-semibold mb-1.5 sm:mb-2 text-base sm:text-lg">{name}</h3>
-              <p className="text-xs sm:text-sm text-gray-500">{description}</p>
+        <Card className="h-full cursor-pointer rounded-2xl border-slate-200/80 p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg sm:p-6">
+          <div className="flex h-full flex-col">
+            <div className="flex flex-1 flex-col items-center text-center">
+              <div className="mb-4 h-14 w-14 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+                <img
+                  src={icon}
+                  alt={name}
+                  className="h-full w-full object-contain"
+                  onError={handleImageFallback}
+                />
+              </div>
+              <h3 className="mb-1.5 text-base font-semibold text-slate-900 sm:text-lg">{name}</h3>
+              <p className="text-xs text-slate-500 sm:text-sm">{description}</p>
             </div>
-            <div className="flex justify-center mt-4">
-              <Button 
-                variant="ghost" 
-                className="text-primary hover:text-primary/80 font-medium text-sm sm:text-base px-3 py-1.5 sm:px-4 sm:py-2"
+            <div className="mt-5 flex justify-center">
+              <Button
+                variant="secondary"
+                className="rounded-lg px-4 py-2 text-sm font-medium"
               >
                 Setup
               </Button>

@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { ImportedConfig } from './ConfigContext';
 
 export type CatalogConfig = {
   id: string;
@@ -52,6 +53,8 @@ export type ConfigContextType = {
   showAgeRatingWithImdbRating: boolean;
   strictRegionFilter: boolean;
   digitalReleaseFilter: boolean;
+  digitalReleaseMinDays: number;
+  applyReleaseFilterToSearch: boolean;
   setRpdbkey: (rpdbkey: string) => void;
   setRpdbMediaTypes: (types: RPDBMediaTypes) => void;
   setTopposterskey: (key: string) => void;
@@ -80,8 +83,12 @@ export type ConfigContextType = {
   setShowAgeRatingWithImdbRating: (show: boolean) => void;
   setStrictRegionFilter: (enable: boolean) => void;
   setDigitalReleaseFilter: (enable: boolean) => void;
+  setDigitalReleaseMinDays: (days: number) => void;
+  setApplyReleaseFilterToSearch: (enable: boolean) => void;
   loadConfigFromUrl: () => void;
   saveConfigToStorage: () => void;
+  applyConfig: (config: ImportedConfig) => void;
+  getConfigSnapshot: () => Record<string, unknown>;
 };
 
 export const ConfigContext = createContext<ConfigContextType | undefined>(undefined); 

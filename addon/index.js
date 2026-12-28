@@ -17,7 +17,8 @@ const { getTraktAuthUrl, getTraktAccessToken } = require("./lib/getTraktSession"
 const { getTraktWatchlist, getTraktRecommendations } = require("./lib/getTraktLists");
 const { blurImage } = require('./utils/imageProcessor');
 const { testProxy, PROXY_CONFIG } = require('./utils/httpClient');
-const { trackUser, getUserCount, getAggregatedUserCount, trackExternalUsers } = require('./utils/userCounter');
+const { trackUser, getUserCount, getAggregatedUserCount, trackExternalUsers, resetUserCount } = require('./utils/userCounter');
+const { registerUser, authenticateUser, createSession, getSessionUser, deleteSession, getUserConfig, saveUserConfig } = require('./utils/userAccounts');
 
 addon.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -72,6 +73,114 @@ const respond = function (res, data, opts) {
 
 addon.get("/", function (_, res) {
   res.redirect("/configure");
+});
+
+function getBearerToken(req) {
+  const authorization = req.headers.authorization || '';
+  if (authorization.toLowerCase().startsWith('bearer ')) {
+    return authorization.slice(7).trim() || null;
+  }
+  const tokenHeader = req.headers['x-auth-token'];
+  return typeof tokenHeader === 'string' && tokenHeader.trim() ? tokenHeader.trim() : null;
+}
+
+async function requireAuth(req, res, next) {
+  try {
+    const token = getBearerToken(req);
+    const user = await getSessionUser(token);
+    if (!user) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    req.authUser = user;
+    req.authToken = token;
+    next();
+  } catch (error) {
+    console.error('Auth middleware error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+}
+
+// --- User accounts (username/password) + saved settings ---
+
+addon.post('/api/auth/register', async function (req, res) {
+  try {
+    const { username, password } = req.body || {};
+    const user = await registerUser(username, password);
+    const token = await createSession(user.username);
+    res.json({ success: true, token, username: user.username });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ error: error.message || 'Registration failed' });
+  }
+});
+
+addon.post('/api/auth/login', async function (req, res) {
+  try {
+    const { username, password } = req.body || {};
+    const user = await authenticateUser(username, password);
+    if (!user) {
+      res.status(401).json({ error: 'Invalid username or password' });
+      return;
+    }
+    const token = await createSession(user.username);
+    res.json({ success: true, token, username: user.username });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ error: error.message || 'Login failed' });
+  }
+});
+
+addon.post('/api/auth/logout', async function (req, res) {
+  try {
+    await deleteSession(getBearerToken(req));
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: error.message || 'Logout failed' });
+  }
+});
+
+addon.get('/api/auth/me', requireAuth, function (req, res) {
+  res.json({ username: req.authUser.username });
+});
+
+addon.get('/api/config', requireAuth, async function (req, res) {
+  try {
+    const config = await getUserConfig(req.authUser.username);
+    res.json({ config });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ error: error.message || 'Failed to load settings' });
+  }
+});
+
+async function saveConfigRoute(req, res) {
+  try {
+    const config = req.body && req.body.config !== undefined ? req.body.config : req.body;
+    await saveUserConfig(req.authUser.username, config);
+    res.json({ success: true });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ error: error.message || 'Failed to save settings' });
+  }
+}
+
+addon.put('/api/config', requireAuth, saveConfigRoute);
+addon.post('/api/config', requireAuth, saveConfigRoute);
+
+// --- User counter reset ---
+
+addon.post('/api/stats/reset-users', async function (req, res) {
+  try {
+    const adminToken = process.env.ADMIN_TOKEN;
+    if (adminToken && req.headers['x-admin-token'] !== adminToken) {
+      res.status(401).json({ error: 'Invalid admin token' });
+      return;
+    }
+
+    await resetUserCount();
+    const count = await getUserCount();
+    res.json({ success: true, count });
+  } catch (error) {
+    console.error('Error resetting user count:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });
 
 addon.get("/request_token", async function (req, res) {

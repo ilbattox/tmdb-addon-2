@@ -1,5 +1,26 @@
 # TMDB Addon for Stremio
 
+## 🍴 Differences from upstream ([mrcanelas/tmdb-addon](https://github.com/mrcanelas/tmdb-addon))
+
+This repository is a fork of [mrcanelas/tmdb-addon](https://github.com/mrcanelas/tmdb-addon) with the following changes:
+
+### Digital Release Filter
+- New **"Minimum days since release"** setting (`digitalReleaseMinDays`, default `0` = disabled; selectable values: 30, 60, 90, 120, 180, 365 days). When the Digital Release Filter is active, movies released (digitally, or in cinemas when digital release data is missing) less than N days ago are excluded.
+- Movies **without digital release data are now excluded by default** (previously they were kept) and a warning is logged.
+- New **"Apply release filter to search results"** toggle (`applyReleaseFilterToSearch`, default enabled): when disabled, the release filter is not applied to `catalog` search results.
+- Fixed `digitalReleaseFilter` and the new settings not being encoded in the generated manifest URL.
+
+### Configuration UI
+- Modernized interface: gradient sidebar, sticky blurred header with page title, glass home hero, rounded cards, refined buttons/inputs and custom scrollbars.
+- The generated **manifest URL is always visible** in a read-only text box (click to select all), with a `document.execCommand('copy')` fallback for insecure HTTP origins (e.g. `http://192.168.x.x`).
+- **User accounts (username/password)**: register or sign in from the sidebar/header; settings are saved per user on the server and restored automatically on login. Passwords are hashed with `scrypt` + per-user salt, sessions use random bearer tokens valid for 30 days. APIs: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET /api/config`, `PUT|POST /api/config`.
+- **Local images**: TMDB logo and integration/catalog icons are served locally from `public/` (no external hotlinking) with a `/default.svg` fallback on load errors.
+
+### User Counter & Docker
+- New `POST /api/stats/reset-users` endpoint to reset the unique-user counter (optional `ADMIN_TOKEN` protection via `x-admin-token` header), plus `DISABLE_USER_TRACKING=true` to disable counting entirely.
+- The user counter is hidden on the home page when it is `0`.
+- `docker-compose.yml` now bundles a **Redis service** (`tmdb-addon-redis` with persistent volume `tmdb-addon-redis-data`), overrides `REDIS_URL=redis://redis:6379`, and publishes the port from the `PORT` variable in `.env`.
+
 ![TMDB](https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg)
 
 > A powerful Stremio addon that enhances your streaming experience with TMDB metadata

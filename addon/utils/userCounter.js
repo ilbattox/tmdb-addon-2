@@ -68,6 +68,11 @@ function getClientIP(req) {
  * Registra um usuário único baseado no IP
  */
 async function trackUser(req) {
+  // Allow disabling tracking completely (e.g. after resetting the counter)
+  if (process.env.DISABLE_USER_TRACKING === 'true' || process.env.DISABLE_USER_TRACKING === '1') {
+    return false;
+  }
+
   const ip = getClientIP(req);
   if (ip === 'unknown') return false;
   
@@ -262,7 +267,33 @@ async function getAggregatedUserCount() {
 }
 
 /**
- * Reseta o contador (útil para testes ou reset diário)
+ * Deletes all Redis keys matching a pattern (no-op for memory cache)
+ */
+async function deleteRedisKeysByPattern(pattern) {
+  if (!redisInstance || typeof redisInstance.scanStream !== 'function') return;
+
+  try {
+    const stream = redisInstance.scanStream({ match: pattern, count: 200 });
+    let batch = [];
+
+    for await (const keys of stream) {
+      batch.push(...keys);
+      if (batch.length >= 500) {
+        await redisInstance.del(...batch);
+        batch = [];
+      }
+    }
+
+    if (batch.length) {
+      await redisInstance.del(...batch);
+    }
+  } catch (error) {
+    console.error(`Error deleting Redis keys for ${pattern}:`, error.message);
+  }
+}
+
+/**
+ * Reseta o contador (útil para testes, reset manual ou reset diário)
  */
 async function resetUserCount() {
   try {
@@ -273,6 +304,13 @@ async function resetUserCount() {
         await ramUserCounterCache.del(USER_COUNT_KEY);
       }
     }
+
+    // Clear per-IP daily tracking so visitors can be counted again after the reset
+    await deleteRedisKeysByPattern(`${USER_IPS_KEY}:*`);
+
+    // Clear external instance counters (used for aggregation on the official instance)
+    await deleteRedisKeysByPattern(`${USER_COUNT_KEY}:external*`);
+    await deleteRedisKeysByPattern(`${USER_COUNT_KEY}:active-instances`);
   } catch (error) {
     console.error('Error resetting user count:', error);
   }

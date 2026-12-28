@@ -42,10 +42,10 @@ const OAuthCallback = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mb-4"></div>
-        <p className="text-lg text-gray-600">Processing authentication...</p>
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-cyan-50">
+      <div className="rounded-2xl border border-slate-200/80 bg-white/80 px-8 py-10 text-center shadow-xl backdrop-blur">
+        <div className="mb-4 inline-block h-9 w-9 animate-spin rounded-full border-2 border-slate-200 border-b-primary"></div>
+        <p className="text-lg font-medium text-slate-700">Processing authentication...</p>
       </div>
     </div>
   );

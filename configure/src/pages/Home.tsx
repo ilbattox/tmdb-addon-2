@@ -321,9 +321,10 @@ export default function Home() {
   return (
     <div className="relative min-h-screen overflow-hidden">
       <div className="fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/80 z-10" />
+        <div className="absolute inset-0 z-10 bg-gradient-to-b from-slate-950/85 via-slate-900/75 to-slate-950/95" />
+        <div className="absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_top,rgba(1,180,228,0.18),transparent_55%)]" />
         <div
-          className="absolute inset-0 blur-sm"
+          className="absolute inset-0 scale-105 blur-sm"
           style={{
             backgroundImage: `url(${backgroundUrl})`,
             backgroundSize: 'cover',
@@ -332,41 +333,44 @@ export default function Home() {
         />
       </div>
 
-      <div className="relative z-20 container mx-auto px-4 py-12 min-h-screen flex flex-col items-center justify-center text-white">
+      <div className="relative z-20 mx-auto flex min-h-screen w-full max-w-5xl flex-col items-center justify-center px-4 py-12 text-white">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="text-center space-y-8 max-w-3xl"
+          className="w-full space-y-8 text-center"
         >
           <img
-            src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg"
+            src="/logo.png"
             alt="TMDB Logo"
-            className="w-64 mx-auto mb-8"
+            className="mx-auto mb-6 h-28 w-28 rounded-3xl shadow-2xl shadow-primary/30 ring-1 ring-white/15"
           />
 
-          <h1 className="text-4xl sm:text-5xl font-bold mb-4">
-            The Movie Database Addon
-          </h1>
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary/90">
+              Stremio Addon · v{packageJson.version}
+            </p>
+            <h1 className="bg-gradient-to-r from-white via-cyan-100 to-sky-300 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
+              The Movie Database Addon
+            </h1>
+            <p className="mx-auto max-w-2xl text-lg text-slate-300 sm:text-xl">
+              Explore a vast catalog of movies and TV shows with metadata provided by TMDB.
+            </p>
+          </div>
 
-          <p className="text-xl sm:text-2xl text-gray-300 mb-4">
-            Explore a vast catalog of movies and TV shows with metadata provided by TMDB.
-            Version {packageJson.version}
-          </p>
-          
-          {userCount !== null && (
-            <div className="mb-8 flex items-center justify-center gap-2 text-sm text-gray-400">
-              <svg 
-                className="w-4 h-4" 
-                fill="none" 
-                stroke="currentColor" 
+          {userCount !== null && userCount > 0 && (
+            <div className="mx-auto flex w-fit items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-slate-300 backdrop-blur">
+              <svg
+                className="h-4 w-4 text-primary"
+                fill="none"
+                stroke="currentColor"
                 viewBox="0 0 24 24"
               >
-                <path 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round" 
-                  strokeWidth={2} 
-                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" 
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
                 />
               </svg>
               <span>
@@ -375,10 +379,10 @@ export default function Home() {
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+          <div className="mx-auto flex w-full max-w-lg flex-col items-center justify-center gap-4 sm:flex-row">
             <div className="w-full sm:w-64">
               <Select value={language} onValueChange={setLanguage} defaultValue="en-US">
-                <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                <SelectTrigger className="rounded-xl border-white/15 bg-white/10 text-white backdrop-blur">
                   <SelectValue placeholder="Select language" />
                 </SelectTrigger>
                 <SelectContent className="bg-background/95 backdrop-blur-sm">
@@ -406,8 +410,8 @@ export default function Home() {
             />
           </div>
 
-          <div className="w-full max-w-md mx-auto mb-8">
-            <div className={`rounded-lg p-4 backdrop-blur-sm border transition-colors duration-300 ${getKeyStatusColor()}`}>
+          <div className="mx-auto mb-4 w-full max-w-md">
+            <div className={`rounded-2xl border p-4 shadow-xl backdrop-blur-xl transition-colors duration-300 ${getKeyStatusColor()}`}>
               <div className="flex items-center gap-2 mb-2">
                 {!tmdbApiKey && (
                   <svg className="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -496,17 +500,17 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-left">
-            <div className="bg-white/10 rounded-lg p-6 backdrop-blur-sm">
-              <h3 className="text-xl font-semibold mb-2">Movies</h3>
-              <p className="text-gray-300">
+          <div className="grid grid-cols-1 gap-6 text-left sm:grid-cols-2">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl transition-colors hover:border-primary/30">
+              <h3 className="mb-2 text-lg font-semibold text-white">Movies</h3>
+              <p className="text-sm leading-relaxed text-slate-300">
                 Access detailed information about thousands of movies, including synopses,
                 cast, ratings, and much more.
               </p>
             </div>
-            <div className="bg-white/10 rounded-lg p-6 backdrop-blur-sm">
-              <h3 className="text-xl font-semibold mb-2">TV Shows</h3>
-              <p className="text-gray-300">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl transition-colors hover:border-primary/30">
+              <h3 className="mb-2 text-lg font-semibold text-white">TV Shows</h3>
+              <p className="text-sm leading-relaxed text-slate-300">
                 Explore TV series, seasons, episodes, and stay up to date
                 with your favorite shows.
               </p>

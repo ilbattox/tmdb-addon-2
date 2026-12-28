@@ -22,7 +22,7 @@ interface AddonConfig {
   catalogs?: Array<{
     id: string;
     type: string;
-    name: string;
+    name?: string;
     enabled: boolean;
     showInHome: boolean;
   }>;
@@ -32,6 +32,9 @@ interface AddonConfig {
   enableAgeRating?: boolean;
   showAgeRatingWithImdbRating?: boolean;
   strictRegionFilter?: boolean;
+  digitalReleaseFilter?: boolean;
+  digitalReleaseMinDays?: number;
+  applyReleaseFilterToSearch?: boolean;
 }
 
 export function generateAddonUrl(config: AddonConfig): string {
@@ -66,6 +69,9 @@ export function generateAddonUrl(config: AddonConfig): string {
     showAgeRatingInGenres: typeof config.showAgeRatingInGenres === "boolean" ? String(config.showAgeRatingInGenres) : undefined,
     showAgeRatingWithImdbRating: typeof config.showAgeRatingWithImdbRating === "boolean" ? String(config.showAgeRatingWithImdbRating) : undefined,
     strictRegionFilter: typeof config.strictRegionFilter === "boolean" ? String(config.strictRegionFilter) : undefined,
+    digitalReleaseFilter: typeof config.digitalReleaseFilter === "boolean" ? String(config.digitalReleaseFilter) : undefined,
+    digitalReleaseMinDays: typeof config.digitalReleaseMinDays === "number" && config.digitalReleaseMinDays > 0 ? config.digitalReleaseMinDays : undefined,
+    applyReleaseFilterToSearch: typeof config.applyReleaseFilterToSearch === "boolean" ? String(config.applyReleaseFilterToSearch) : undefined,
   };
 
   const cleanConfig = Object.fromEntries(

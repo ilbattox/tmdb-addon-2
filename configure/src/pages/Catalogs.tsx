@@ -21,8 +21,13 @@ const CatalogColumn = ({
   onDragEnd,
   sensors
 }) => (
-  <div className="flex flex-col gap-6">
-    <h2 className="text-lg font-semibold">{title}</h2>
+  <div className="flex flex-col gap-4">
+    <div className="flex items-center gap-2">
+      <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">{title}</h2>
+      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">
+        {catalogs.length}
+      </span>
+    </div>
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
@@ -163,13 +168,13 @@ const Catalogs = () => {
   };
 
   return (
-    <main className="md:p-12 px-2 py-12">
-      <div className="flex flex-col mb-6">
-        <h1 className="text-xl font-semibold mb-1">Catalogs</h1>
-        <p className="text-gray-500 text-sm">Manage the catalogs available in the addon.</p>
+    <main className="px-1 py-8 sm:px-2">
+      <div className="mb-8 flex flex-col">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Catalogs</h1>
+        <p className="mt-1 text-sm text-slate-500">Manage and reorder the catalogs available in the addon.</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <CatalogColumn
           title="Movies"
           catalogs={catalogs.filter((c) => c.type === "movie")}

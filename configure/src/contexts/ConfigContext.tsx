@@ -22,7 +22,7 @@ type ImportedCatalog = {
   showInHome?: boolean;
 };
 
-type ImportedConfig = {
+export type ImportedConfig = {
   rpdbkey?: string;
   rpdbMediaTypes?: { poster?: boolean; logo?: boolean; backdrop?: boolean };
   topposterskey?: string;
@@ -48,6 +48,8 @@ type ImportedConfig = {
   showAgeRatingWithImdbRating?: boolean | string;
   strictRegionFilter?: boolean | string;
   digitalReleaseFilter?: boolean | string;
+  digitalReleaseMinDays?: number | string;
+  applyReleaseFilterToSearch?: boolean | string;
   searchEnabled?: boolean | string;
   catalogs?: ImportedCatalog[];
 };
@@ -87,6 +89,8 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
   const [showAgeRatingWithImdbRating, setShowAgeRatingWithImdbRating] = useState(false);
   const [strictRegionFilter, setStrictRegionFilter] = useState(false);
   const [digitalReleaseFilter, setDigitalReleaseFilter] = useState(false);
+  const [digitalReleaseMinDays, setDigitalReleaseMinDays] = useState<number>(0);
+  const [applyReleaseFilterToSearch, setApplyReleaseFilterToSearch] = useState<boolean>(true);
 
   const CONFIG_STORAGE_KEY = 'tmdb-addon-config';
 
@@ -121,6 +125,8 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
         showAgeRatingWithImdbRating,
         strictRegionFilter,
         digitalReleaseFilter,
+        digitalReleaseMinDays,
+        applyReleaseFilterToSearch,
       };
       localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(config));
     } catch (error) {
@@ -186,6 +192,11 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
     if (config.showAgeRatingWithImdbRating !== undefined) setShowAgeRatingWithImdbRating(config.showAgeRatingWithImdbRating === "true" || config.showAgeRatingWithImdbRating === true);
     if (config.strictRegionFilter !== undefined) setStrictRegionFilter(config.strictRegionFilter === "true" || config.strictRegionFilter === true);
     if (config.digitalReleaseFilter !== undefined) setDigitalReleaseFilter(config.digitalReleaseFilter === "true" || config.digitalReleaseFilter === true);
+    if (config.digitalReleaseMinDays !== undefined) {
+      const parsedMinDays = Number(config.digitalReleaseMinDays);
+      setDigitalReleaseMinDays(Number.isFinite(parsedMinDays) && parsedMinDays > 0 ? parsedMinDays : 0);
+    }
+    if (config.applyReleaseFilterToSearch !== undefined) setApplyReleaseFilterToSearch(config.applyReleaseFilterToSearch === "true" || config.applyReleaseFilterToSearch === true);
     if (config.searchEnabled !== undefined) setSearchEnabled(config.searchEnabled === "true" || config.searchEnabled === true);
 
     if (config.catalogs) {
@@ -262,6 +273,39 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const getConfigSnapshot = () => ({
+    rpdbkey,
+    rpdbMediaTypes,
+    topposterskey,
+    toppostersConfig,
+    geminikey,
+    groqkey,
+    mdblistkey,
+    traktAccessToken,
+    traktRefreshToken,
+    tmdbApiKey,
+    includeAdult,
+    provideImdbId,
+    returnImdbId,
+    tmdbPrefix,
+    hideEpisodeThumbnails,
+    language,
+    sessionId,
+    streaming,
+    catalogs,
+    ageRating,
+    searchEnabled,
+    hideInCinemaTag,
+    castCount,
+    showAgeRatingInGenres,
+    enableAgeRating,
+    showAgeRatingWithImdbRating,
+    strictRegionFilter,
+    digitalReleaseFilter,
+    digitalReleaseMinDays,
+    applyReleaseFilterToSearch,
+  });
+
   const value = {
     rpdbkey,
     rpdbMediaTypes,
@@ -291,6 +335,8 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
     showAgeRatingWithImdbRating,
     strictRegionFilter,
     digitalReleaseFilter,
+    digitalReleaseMinDays,
+    applyReleaseFilterToSearch,
     setRpdbkey,
     setRpdbMediaTypes,
     setTopposterskey,
@@ -319,9 +365,13 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
     setShowAgeRatingWithImdbRating,
     setStrictRegionFilter,
     setDigitalReleaseFilter,
+    setDigitalReleaseMinDays,
+    setApplyReleaseFilterToSearch,
     loadConfigFromUrl,
     saveConfigToStorage,
-    restoreConfigFromHash
+    restoreConfigFromHash,
+    applyConfig,
+    getConfigSnapshot
   };
 
   return (

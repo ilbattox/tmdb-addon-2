@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { handleImageFallback } from "./SortableCatalogCard";
 
 interface IntegrationDialogProps {
   id: string;
@@ -21,7 +22,7 @@ export function IntegrationDialog({ id, name, icon }: IntegrationDialogProps) {
     <>
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
-          <img src={icon} alt={name} className="w-5 h-5 sm:w-6 sm:h-6" />
+          <img src={icon} alt={name} className="w-5 h-5 sm:w-6 sm:h-6" onError={handleImageFallback} />
           {name} Configuration
         </DialogTitle>
         <DialogDescription className="text-sm sm:text-base">
