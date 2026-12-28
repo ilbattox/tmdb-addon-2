@@ -1,4 +1,5 @@
 const Utils = require("../utils/parseProps");
+const { getTvAirInfoFromDetails, TV_AIR_INFO } = require("./releaseFilter");
 
 async function getCatalogPreview(moviedb, item, type, language, genreList, config = {}) {
   const preview = {
@@ -21,7 +22,7 @@ async function getCatalogPreview(moviedb, item, type, language, genreList, confi
       ? details.runtime
       : details.episode_run_time?.[0] ?? details.last_episode_to_air?.runtime ?? details.next_episode_to_air?.runtime;
 
-    return {
+    const meta = {
       ...preview,
       id: ((config.returnImdbId === true || config.returnImdbId === "true") && imdbId)
         ? imdbId
@@ -39,6 +40,14 @@ async function getCatalogPreview(moviedb, item, type, language, genreList, confi
       ],
       app_extras: { cast: Utils.parseCast(credits, castCount) }
     };
+
+    // Symbol key: ignored by JSON.stringify (never sent to clients) but available
+    // to the TV episode/season release filter without another API call.
+    if (type !== "movie") {
+      meta[TV_AIR_INFO] = getTvAirInfoFromDetails(details);
+    }
+
+    return meta;
   } catch (error) {
     console.warn(`Error enriching catalog metadata for ${item.id}:`, error.message);
     return preview;

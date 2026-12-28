@@ -2,7 +2,14 @@ require("dotenv").config();
 const { getTmdbClient } = require("../utils/getTmdbClient");
 const { getGenreList } = require("./getGenreList");
 const { getCatalogPreview } = require("./getCatalogPreview");
-const { isMovieReleasedInRegion, isMovieReleasedDigitally } = require("./releaseFilter");
+const {
+  isMovieReleasedInRegion,
+  isMovieReleasedDigitally,
+  isTvSeriesReleasedEnough,
+  isTvEpisodeOldEnough,
+  parseReleaseMinDays,
+  TV_AIR_INFO
+} = require("./releaseFilter");
 const { rateLimitedMapFiltered } = require("../utils/rateLimiter");
 
 async function getTrending(type, language, page, genre, config) {
@@ -12,12 +19,20 @@ async function getTrending(type, language, page, genre, config) {
 
   const isStrictMode = (config.strictRegionFilter === "true" || config.strictRegionFilter === true);
   const isDigitalFilterMode = (config.digitalReleaseFilter === "true" || config.digitalReleaseFilter === true);
+  const isTvSeriesFilterMode = (config.tvSeriesReleaseFilter === "true" || config.tvSeriesReleaseFilter === true);
+  const isTvEpisodeFilterMode = (config.tvEpisodeReleaseFilter === "true" || config.tvEpisodeReleaseFilter === true);
   const region = language && language.split('-')[1] ? language.split('-')[1] : null;
+  const today = new Date().toISOString().split('T')[0];
+  const minDays = parseReleaseMinDays(config);
 
   if (type === "movie") {
-    console.log(`[releaseFilter] trending digital=${isDigitalFilterMode} minDays=${config.digitalReleaseMinDays || 0} strict=${isStrictMode}`);
+    console.log(`[releaseFilter] trending digital=${isDigitalFilterMode} minDays=${minDays} strict=${isStrictMode}`);
   }
-  const needsExtraFetch = type === "movie" && (isStrictMode || isDigitalFilterMode);
+  if (type === "series") {
+    console.log(`[releaseFilter] trending tvSeries=${isTvSeriesFilterMode} tvEpisodes=${isTvEpisodeFilterMode} minDays=${minDays} strict=${isStrictMode}`);
+  }
+  const needsExtraFetch = (type === "movie" && (isStrictMode || isDigitalFilterMode)) ||
+    (type === "series" && (isTvSeriesFilterMode || isTvEpisodeFilterMode));
 
   const MIN_RESULTS = 20;
   const PAGES_TO_FETCH = needsExtraFetch ? 3 : 1; // Reduced from 5 to 3 to minimize API calls
@@ -68,14 +83,28 @@ async function getTrending(type, language, page, genre, config) {
         { batchSize: 5, delayMs: 200 }
       );
 
-      console.log(`[releaseFilter] trending digital filter kept ${results.length}/${beforeDigital} (minDays=${config.digitalReleaseMinDays || 0})`);
+      console.log(`[releaseFilter] trending digital filter kept ${results.length}/${beforeDigital} (minDays=${minDays})`);
     }
 
-    const metas = await rateLimitedMapFiltered(
+    // TV series filter (new series): runs on raw TMDB results (first_air_date)
+    if (type === "series" && isTvSeriesFilterMode) {
+      const beforeTvSeries = results.length;
+      results = results.filter((item) => isTvSeriesReleasedEnough(item.first_air_date, today, minDays));
+      console.log(`[releaseFilter] trending tv series filter kept ${results.length}/${beforeTvSeries} (minDays=${minDays})`);
+    }
+
+    let metas = await rateLimitedMapFiltered(
       results,
       item => getCatalogPreview(moviedb, item, type, language, genreList, config),
       { batchSize: 5, delayMs: 200 }
     );
+
+    // TV episodes/seasons filter: uses the symbol-keyed air info attached by getCatalogPreview
+    if (type === "series" && isTvEpisodeFilterMode) {
+      const beforeTvEpisodes = metas.length;
+      metas = metas.filter((meta) => isTvEpisodeOldEnough(meta[TV_AIR_INFO], today, minDays));
+      console.log(`[releaseFilter] trending tv episode/season filter kept ${metas.length}/${beforeTvEpisodes} (minDays=${minDays})`);
+    }
 
     return metas;
   }

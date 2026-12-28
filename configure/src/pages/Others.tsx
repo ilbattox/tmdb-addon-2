@@ -4,6 +4,14 @@ import { useConfig } from "@/contexts/ConfigContext";
 import { AgeRatingSelect } from "@/components/AgeRatingSelect";
 import { AgeRatingDisplayToggle } from "@/components/AgeRatingDisplayToggle";
 import { SearchToggle } from "@/components/SearchToggle";
+import { Info } from "lucide-react";
+
+const LatestReleasesHint = () => (
+  <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-700">
+    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+    <span>Recommended: disable the "Latest Releases" catalogs while this filter is active.</span>
+  </p>
+);
 
 const Others = () => {
   const { hideEpisodeThumbnails, setHideEpisodeThumbnails } = useConfig();
@@ -17,6 +25,8 @@ const Others = () => {
   const { digitalReleaseFilter, setDigitalReleaseFilter } = useConfig();
   const { digitalReleaseMinDays, setDigitalReleaseMinDays } = useConfig();
   const { applyReleaseFilterToSearch, setApplyReleaseFilterToSearch } = useConfig();
+  const { tvSeriesReleaseFilter, setTvSeriesReleaseFilter } = useConfig();
+  const { tvEpisodeReleaseFilter, setTvEpisodeReleaseFilter } = useConfig();
 
   return (
     <main className="px-1 py-8 sm:px-2">
@@ -89,6 +99,7 @@ const Others = () => {
             <p className="text-gray-500 text-sm">
               Hide movies that haven't been released digitally yet. This filters out movies that are only in theaters or haven't been released at all. Movies without digital release data are excluded by default. Applies to movie catalogs only.
             </p>
+            <LatestReleasesHint />
           </div>
           <Switch checked={digitalReleaseFilter} onCheckedChange={setDigitalReleaseFilter} />
         </Card>
@@ -98,8 +109,9 @@ const Others = () => {
               Minimum days since release
             </h1>
             <p className="text-gray-500 text-sm">
-              With the Digital Release Filter active, hide movies released (digitally, or in cinemas when digital data is missing) less than this many days ago. 0 disables the threshold.
+              Minimum age for the release filters (movies and TV series): movies released (digitally, or in cinemas when digital data is missing) and TV series/episodes released less than this many days ago are hidden. 0 disables the threshold.
             </p>
+            <LatestReleasesHint />
           </div>
           <select
             className="border rounded px-2 py-1 text-sm"
@@ -121,10 +133,35 @@ const Others = () => {
               Apply release filter to search results
             </h1>
             <p className="text-gray-500 text-sm">
-              When enabled, the Digital Release Filter (including the minimum days threshold) is also applied to search results. Disable it to show all search results without release filtering.
+              When enabled, the release filters (movies and TV series, including the minimum days threshold) are also applied to search results. Disable it to show all search results without release filtering.
             </p>
+            <LatestReleasesHint />
           </div>
           <Switch checked={applyReleaseFilterToSearch} onCheckedChange={setApplyReleaseFilterToSearch} />
+        </Card>
+        <Card className="flex flex-row items-center justify-between p-4 sm:p-6 hover:shadow-lg transition-shadow cursor-pointer">
+          <div className="space-y-0.5">
+            <h1 className="text-sm font-semibold mb-1">
+              New TV Series Filter
+            </h1>
+            <p className="text-gray-500 text-sm">
+              Hide TV series whose first episode aired less than the minimum days ago (or hasn't aired yet). Uses the "Minimum days since release" threshold.
+            </p>
+            <LatestReleasesHint />
+          </div>
+          <Switch checked={tvSeriesReleaseFilter} onCheckedChange={setTvSeriesReleaseFilter} />
+        </Card>
+        <Card className="flex flex-row items-center justify-between p-4 sm:p-6 hover:shadow-lg transition-shadow cursor-pointer">
+          <div className="space-y-0.5">
+            <h1 className="text-sm font-semibold mb-1">
+              New Episodes &amp; Seasons Filter
+            </h1>
+            <p className="text-gray-500 text-sm">
+              Hide TV series that had a new episode or a new season released less than the minimum days ago (specials are ignored). Uses the "Minimum days since release" threshold and requires it to be greater than 0.
+            </p>
+            <LatestReleasesHint />
+          </div>
+          <Switch checked={tvEpisodeReleaseFilter} onCheckedChange={setTvEpisodeReleaseFilter} />
         </Card>
         <Card className="flex flex-row items-center justify-between p-4 sm:p-6 hover:shadow-lg transition-shadow cursor-pointer">
           <div className="space-y-0.5">

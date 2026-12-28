@@ -4,7 +4,16 @@ const geminiService = require("../utils/gemini-service");
 const groqService = require("../utils/groq-service");
 const { transliterate } = require("transliteration");
 const { getMeta } = require("./getMeta");
-const { isMovieReleasedInRegion, isMovieReleasedDigitally } = require("./releaseFilter");
+const {
+  isMovieReleasedInRegion,
+  isMovieReleasedDigitally,
+  isTvSeriesReleasedEnough,
+  isTvEpisodeOldEnough,
+  parseReleaseMinDays,
+  toDateString,
+  getTvAirInfoFromDetails,
+  TV_AIR_INFO
+} = require("./releaseFilter");
 const { rateLimitedMap, rateLimitedMapFiltered } = require("../utils/rateLimiter");
 
 function isNonLatin(text) {
@@ -375,6 +384,54 @@ async function getSearch(id, type, language, query, config) {
 
     searchResults = digitalChecks;
     console.log(`[releaseFilter] search id=${id} digital filter kept ${searchResults.length}/${beforeDigital} (minDays=${config.digitalReleaseMinDays || 0})`);
+  }
+
+  // TV Release Filters: new series (first air date) and new episodes/seasons
+  const isTvSeriesFilterMode = (config.tvSeriesReleaseFilter === "true" || config.tvSeriesReleaseFilter === true);
+  const isTvEpisodeFilterMode = (config.tvEpisodeReleaseFilter === "true" || config.tvEpisodeReleaseFilter === true);
+
+  if (type === "series" && applyReleaseFilterToSearch && (isTvSeriesFilterMode || isTvEpisodeFilterMode)) {
+    const today = new Date().toISOString().split('T')[0];
+    const minDays = parseReleaseMinDays(config);
+    const beforeTv = searchResults.length;
+
+    // Fallback: if the air info was lost (e.g. meta restored from a JSON cache),
+    // fetch it for the series that need the episode/season filter.
+    if (isTvEpisodeFilterMode) {
+      const missingAirInfo = searchResults.filter((item) => !item[TV_AIR_INFO] && item.tmdb_id);
+      if (missingAirInfo.length > 0) {
+        try {
+          await rateLimitedMapFiltered(
+            missingAirInfo,
+            async (item) => {
+              const details = await moviedb.tvInfo({ id: item.tmdb_id, language });
+              item[TV_AIR_INFO] = getTvAirInfoFromDetails(details);
+              return item;
+            },
+            { batchSize: 5, delayMs: 200 }
+          );
+        } catch (err) {
+          console.error('Error fetching TV air dates for search filter:', err.message);
+        }
+      }
+    }
+
+    searchResults = searchResults.filter((item) => {
+      const airInfo = item[TV_AIR_INFO];
+
+      if (isTvSeriesFilterMode) {
+        const firstAirDate = airInfo?.firstAirDate || toDateString(item.released);
+        if (!isTvSeriesReleasedEnough(firstAirDate, today, minDays)) return false;
+      }
+
+      if (isTvEpisodeFilterMode && !isTvEpisodeOldEnough(airInfo, today, minDays)) {
+        return false;
+      }
+
+      return true;
+    });
+
+    console.log(`[releaseFilter] search id=${id} tv filter kept ${searchResults.length}/${beforeTv} (minDays=${minDays}, tvSeries=${isTvSeriesFilterMode}, tvEpisodes=${isTvEpisodeFilterMode})`);
   }
 
   // Cleanup: Remove tmdb_id if we added it, to clean up the response?

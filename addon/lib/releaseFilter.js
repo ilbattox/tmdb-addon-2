@@ -11,6 +11,11 @@ const RELEASE_TTL = 6 * 60 * 60; // 6 hours in seconds
 const DIGITAL_RELEASE_TYPES = [4, 5, 6]; // Digital, Physical, TV
 const THEATRICAL_RELEASE_TYPE = 3;
 
+// Symbol used to attach TV air-date info to meta objects.
+// Symbol keys are ignored by JSON.stringify (never sent to clients) and are
+// preserved by lodash.clonedeep (used by the in-memory meta cache).
+const TV_AIR_INFO = Symbol('tvAirInfo');
+
 /**
  * Parse the minimum number of days since release from the addon config.
  * 0 (or missing/invalid) disables the minimum age threshold.
@@ -189,11 +194,90 @@ async function isMovieReleasedDigitally(movieId, config = {}) {
     }
 }
 
+function toDateString(value) {
+    if (!value) return null;
+    if (value instanceof Date) {
+        return Number.isNaN(value.getTime()) ? null : value.toISOString().slice(0, 10);
+    }
+    const str = String(value);
+    return str.length >= 10 ? str.slice(0, 10) : null;
+}
+
+/**
+ * Extract the air-date information used by the TV release filters from a TMDB TV details object
+ * @param {Object} details - TMDB tvInfo response
+ * @returns {Object} - { firstAirDate, lastAirDate, lastEpisodeAirDate, lastSeasonAirDate }
+ */
+function getTvAirInfoFromDetails(details = {}) {
+    const firstAirDate = toDateString(details.first_air_date);
+    const lastAirDate = toDateString(details.last_air_date);
+    const lastEpisodeAirDate = toDateString(details.last_episode_to_air?.air_date);
+
+    let lastSeasonAirDate = null;
+    for (const season of details.seasons || []) {
+        if (!season || !season.air_date) continue;
+        if (season.season_number === 0) continue; // Ignore specials
+        const seasonAirDate = toDateString(season.air_date);
+        if (!seasonAirDate) continue;
+        if (!lastSeasonAirDate || seasonAirDate > lastSeasonAirDate) {
+            lastSeasonAirDate = seasonAirDate;
+        }
+    }
+
+    return { firstAirDate, lastAirDate, lastEpisodeAirDate, lastSeasonAirDate };
+}
+
+/**
+ * Check if a TV series premiere (first air date) is old enough.
+ * Missing or future first air dates are excluded (series not aired yet / no data).
+ * @param {string} firstAirDate - First air date (YYYY-MM-DD)
+ * @param {string} today - Today's date (YYYY-MM-DD)
+ * @param {number} minDays - Minimum days since release (0 = no threshold)
+ * @returns {boolean}
+ */
+function isTvSeriesReleasedEnough(firstAirDate, today, minDays) {
+    const date = toDateString(firstAirDate);
+    if (!date) return false;
+    return isReleaseOldEnough(date, today, minDays);
+}
+
+/**
+ * Check if the latest aired episode/season of a TV series is old enough.
+ * Returns true (not filtered) when there is no aired episode/season data or the threshold is disabled.
+ * @param {Object|null} airInfo - Air info from getTvAirInfoFromDetails()
+ * @param {string} today - Today's date (YYYY-MM-DD)
+ * @param {number} minDays - Minimum days since release (0 = no threshold)
+ * @returns {boolean}
+ */
+function isTvEpisodeOldEnough(airInfo, today, minDays) {
+    if (!airInfo) return true;
+    if (minDays <= 0) return true;
+
+    const candidates = [
+        airInfo.lastEpisodeAirDate,
+        airInfo.lastSeasonAirDate,
+        airInfo.lastAirDate
+    ]
+        .map(toDateString)
+        .filter((date) => date && date <= today)
+        .sort();
+
+    if (candidates.length === 0) return true;
+
+    const latestAired = candidates[candidates.length - 1];
+    return latestAired <= getDateDaysAgo(today, minDays);
+}
+
 module.exports = {
     isMovieReleasedInRegion,
     isMovieReleasedDigitally,
     parseReleaseMinDays,
     getDateDaysAgo,
     getEarliestReleaseDate,
-    isReleaseOldEnough
+    isReleaseOldEnough,
+    toDateString,
+    getTvAirInfoFromDetails,
+    isTvSeriesReleasedEnough,
+    isTvEpisodeOldEnough,
+    TV_AIR_INFO
 };

@@ -7,6 +7,7 @@ const { getImdbRating } = require("./getImdbRating");
 const { getCachedAgeRating } = require("./getAgeRating");
 const { checkSeasonsAndReport } = require("../utils/checkSeasons");
 const { ramMetaCache, ramImdbCache } = require("./getCache");
+const { getTvAirInfoFromDetails, TV_AIR_INFO } = require("./releaseFilter");
 
 const blacklistLogoUrls = ["https://assets.fanart.tv/fanart/tv/0/hdtvlogo/-60a02798b7eea.png"];
 
@@ -368,6 +369,10 @@ const buildTvResponse = async (res, type, language, tmdbId, config = {}) => {
         }
     };
     if (hideInCinemaTag) delete response.imdb_id;
+
+    // Symbol key: ignored by JSON.stringify (never sent to clients) but available
+    // to the TV episode/season release filter in search without another API call.
+    response[TV_AIR_INFO] = getTvAirInfoFromDetails(res);
 
     // // Season check (without opening issue)
     // if (response.imdb_id && response.videos && response.name) {

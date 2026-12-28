@@ -55,6 +55,8 @@ export type ConfigContextType = {
   digitalReleaseFilter: boolean;
   digitalReleaseMinDays: number;
   applyReleaseFilterToSearch: boolean;
+  tvSeriesReleaseFilter: boolean;
+  tvEpisodeReleaseFilter: boolean;
   setRpdbkey: (rpdbkey: string) => void;
   setRpdbMediaTypes: (types: RPDBMediaTypes) => void;
   setTopposterskey: (key: string) => void;
@@ -85,6 +87,8 @@ export type ConfigContextType = {
   setDigitalReleaseFilter: (enable: boolean) => void;
   setDigitalReleaseMinDays: (days: number) => void;
   setApplyReleaseFilterToSearch: (enable: boolean) => void;
+  setTvSeriesReleaseFilter: (enable: boolean) => void;
+  setTvEpisodeReleaseFilter: (enable: boolean) => void;
   loadConfigFromUrl: () => void;
   saveConfigToStorage: () => void;
   applyConfig: (config: ImportedConfig) => void;

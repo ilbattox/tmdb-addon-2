@@ -4,7 +4,14 @@ const { getGenreList } = require("./getGenreList");
 const { getLanguages } = require("./getLanguages");
 const { getCatalogPreview } = require("./getCatalogPreview");
 const { fetchMDBListItems, parseMDBListItems } = require("../utils/mdbList");
-const { isMovieReleasedInRegion, isMovieReleasedDigitally } = require("./releaseFilter");
+const {
+  isMovieReleasedInRegion,
+  isMovieReleasedDigitally,
+  isTvSeriesReleasedEnough,
+  isTvEpisodeOldEnough,
+  parseReleaseMinDays,
+  TV_AIR_INFO
+} = require("./releaseFilter");
 const { rateLimitedMapFiltered } = require("../utils/rateLimiter");
 const CATALOG_TYPES = require("../static/catalog-types.json");
 
@@ -30,10 +37,17 @@ async function getCatalog(type, language, page, id, genre, config) {
   const isStreaming = Object.keys(CATALOG_TYPES.streaming).includes(providerId);
   const isStrictMode = (config.strictRegionFilter === "true" || config.strictRegionFilter === true);
   const isDigitalFilterMode = (config.digitalReleaseFilter === "true" || config.digitalReleaseFilter === true);
+  const isTvSeriesFilterMode = (config.tvSeriesReleaseFilter === "true" || config.tvSeriesReleaseFilter === true);
+  const isTvEpisodeFilterMode = (config.tvEpisodeReleaseFilter === "true" || config.tvEpisodeReleaseFilter === true);
   const userRegion = language && language.split('-')[1] ? language.split('-')[1] : null;
+  const today = new Date().toISOString().split('T')[0];
+  const minDays = parseReleaseMinDays(config);
 
   if (type === "movie") {
-    console.log(`[releaseFilter] catalog=${id} digital=${isDigitalFilterMode} minDays=${config.digitalReleaseMinDays || 0} strict=${isStrictMode} streaming=${isStreaming}`);
+    console.log(`[releaseFilter] catalog=${id} digital=${isDigitalFilterMode} minDays=${minDays} strict=${isStrictMode} streaming=${isStreaming}`);
+  }
+  if (type === "series") {
+    console.log(`[releaseFilter] catalog=${id} tvSeries=${isTvSeriesFilterMode} tvEpisodes=${isTvEpisodeFilterMode} minDays=${minDays} strict=${isStrictMode} streaming=${isStreaming}`);
   }
 
   // Helper function to fetch and filter results
@@ -78,14 +92,29 @@ async function getCatalog(type, language, page, id, genre, config) {
         { batchSize: 5, delayMs: 200 }
       );
 
-      console.log(`[releaseFilter] catalog=${id} digital filter kept ${results.length}/${beforeDigital} (minDays=${config.digitalReleaseMinDays || 0})`);
+      console.log(`[releaseFilter] catalog=${id} digital filter kept ${results.length}/${beforeDigital} (minDays=${minDays})`);
     }
 
-    const metas = await rateLimitedMapFiltered(
+    // TV series filter (new series): runs on raw TMDB results (first_air_date), so it is
+    // independent from "Return IMDb ID" and from strict region filtering
+    if (type === "series" && isTvSeriesFilterMode && !isStreaming) {
+      const beforeTvSeries = results.length;
+      results = results.filter((item) => isTvSeriesReleasedEnough(item.first_air_date, today, minDays));
+      console.log(`[releaseFilter] catalog=${id} tv series filter kept ${results.length}/${beforeTvSeries} (minDays=${minDays})`);
+    }
+
+    let metas = await rateLimitedMapFiltered(
       results,
       item => getCatalogPreview(moviedb, item, type, language, genreList, config),
       { batchSize: 5, delayMs: 200 }
     );
+
+    // TV episodes/seasons filter: uses the symbol-keyed air info attached by getCatalogPreview
+    if (type === "series" && isTvEpisodeFilterMode && !isStreaming) {
+      const beforeTvEpisodes = metas.length;
+      metas = metas.filter((meta) => isTvEpisodeOldEnough(meta[TV_AIR_INFO], today, minDays));
+      console.log(`[releaseFilter] catalog=${id} tv episode/season filter kept ${metas.length}/${beforeTvEpisodes} (minDays=${minDays})`);
+    }
 
     return metas;
   }
@@ -93,7 +122,10 @@ async function getCatalog(type, language, page, id, genre, config) {
   try {
     // Determine if we need to fetch more results due to filtering
     // Skip extra fetch for streaming catalogs since neither filter applies to them
-    const needsExtraFetch = type === "movie" && !isStreaming && (isStrictMode || isDigitalFilterMode);
+    const needsExtraFetch = !isStreaming && (
+      (type === "movie" && (isStrictMode || isDigitalFilterMode)) ||
+      (type === "series" && (isTvSeriesFilterMode || isTvEpisodeFilterMode))
+    );
     const MIN_RESULTS = 20;
     const PAGES_TO_FETCH = needsExtraFetch ? 3 : 1; // Reduced from 5 to 3 to minimize API calls
 
