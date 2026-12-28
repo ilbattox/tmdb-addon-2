@@ -10,6 +10,8 @@ const {
   isTvSeriesReleasedEnough,
   isTvEpisodeOldEnough,
   parseReleaseMinDays,
+  parseTvSeriesMinDays,
+  parseTvEpisodeMinDays,
   toDateString,
   getTvAirInfoFromDetails,
   TV_AIR_INFO
@@ -392,7 +394,8 @@ async function getSearch(id, type, language, query, config) {
 
   if (type === "series" && applyReleaseFilterToSearch && (isTvSeriesFilterMode || isTvEpisodeFilterMode)) {
     const today = new Date().toISOString().split('T')[0];
-    const minDays = parseReleaseMinDays(config);
+    const tvSeriesMinDays = parseTvSeriesMinDays(config);
+    const tvEpisodeMinDays = parseTvEpisodeMinDays(config);
     const beforeTv = searchResults.length;
 
     // Fallback: if the air info was lost (e.g. meta restored from a JSON cache),
@@ -421,17 +424,17 @@ async function getSearch(id, type, language, query, config) {
 
       if (isTvSeriesFilterMode) {
         const firstAirDate = airInfo?.firstAirDate || toDateString(item.released);
-        if (!isTvSeriesReleasedEnough(firstAirDate, today, minDays)) return false;
+        if (!isTvSeriesReleasedEnough(firstAirDate, today, tvSeriesMinDays)) return false;
       }
 
-      if (isTvEpisodeFilterMode && !isTvEpisodeOldEnough(airInfo, today, minDays)) {
+      if (isTvEpisodeFilterMode && !isTvEpisodeOldEnough(airInfo, today, tvEpisodeMinDays)) {
         return false;
       }
 
       return true;
     });
 
-    console.log(`[releaseFilter] search id=${id} tv filter kept ${searchResults.length}/${beforeTv} (minDays=${minDays}, tvSeries=${isTvSeriesFilterMode}, tvEpisodes=${isTvEpisodeFilterMode})`);
+    console.log(`[releaseFilter] search id=${id} tv filter kept ${searchResults.length}/${beforeTv} (tvSeriesMinDays=${tvSeriesMinDays}, tvEpisodeMinDays=${tvEpisodeMinDays}, tvSeries=${isTvSeriesFilterMode}, tvEpisodes=${isTvEpisodeFilterMode})`);
   }
 
   // Cleanup: Remove tmdb_id if we added it, to clean up the response?

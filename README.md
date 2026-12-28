@@ -5,14 +5,14 @@
 This repository is a fork of [mrcanelas/tmdb-addon](https://github.com/mrcanelas/tmdb-addon) with the following changes:
 
 ### Digital Release Filter
-- New **"Minimum days since release"** setting (`digitalReleaseMinDays`, default `0` = disabled; selectable values: 30, 60, 90, 120, 180, 365 days). When the Digital Release Filter is active, movies released (digitally, or in cinemas when digital release data is missing) less than N days ago are excluded.
+- **"New Movies Filter"** setting (`digitalReleaseMinDays`, custom number of days, default `0` = no age threshold). When the Digital Release Filter is active, movies released (digitally, or in cinemas when digital release data is missing) less than N days ago are excluded. Applies to movies only.
 - Movies **without digital release data are now excluded by default** (previously they were kept) and a warning is logged.
 - The Digital Release Filter is now applied on top of **Strict Region Filtering** when both are enabled (previously it was silently skipped whenever strict region filtering was active).
 - Fixed the release filters (Digital Release + Strict Region) when **Return IMDb ID** is enabled: filtering now runs on the raw TMDB results instead of parsing `meta.id`, which became `tt...` / `NaN` and silently disabled the filters.
 - New **"Apply release filter to search results"** toggle (`applyReleaseFilterToSearch`, default enabled): when disabled, the release filter is not applied to `catalog` search results.
-- New **TV release filters** sharing the same `digitalReleaseMinDays` threshold:
-  - **"New TV Series Filter"** (`tvSeriesReleaseFilter`): hides TV series whose first episode aired less than N days ago (or hasn't aired yet). Series without a first air date are excluded.
-  - **"New Episodes & Seasons Filter"** (`tvEpisodeReleaseFilter`): hides TV series that had a new episode or a new season released less than N days ago (specials ignored; requires a threshold greater than 0).
+- New **TV release filters**, each with its own custom number of days:
+  - **"New TV Series Filter"** (`tvSeriesReleaseFilter` + `tvSeriesMinDays`): hides TV series whose first episode aired less than this many days ago (or hasn't aired yet). Series without a first air date are excluded; `0` disables the age threshold.
+  - **"New Episodes & Seasons Filter"** (`tvEpisodeReleaseFilter` + `tvEpisodeMinDays`): hides TV series that had a new episode or a new season released less than this many days ago (specials ignored; `0` disables the age threshold).
   - Both work together with Strict Region Filtering, with "Return IMDb ID" enabled, and respect the "Apply release filter to search results" toggle.
 - The configure page shows a note under all date-based filters recommending to disable the "Latest Releases" catalogs while they are active.
 - Fixed `digitalReleaseFilter` and the new settings not being encoded in the generated manifest URL.

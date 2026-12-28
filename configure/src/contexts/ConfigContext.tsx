@@ -52,6 +52,8 @@ export type ImportedConfig = {
   applyReleaseFilterToSearch?: boolean | string;
   tvSeriesReleaseFilter?: boolean | string;
   tvEpisodeReleaseFilter?: boolean | string;
+  tvSeriesMinDays?: number | string;
+  tvEpisodeMinDays?: number | string;
   searchEnabled?: boolean | string;
   catalogs?: ImportedCatalog[];
 };
@@ -95,6 +97,8 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
   const [applyReleaseFilterToSearch, setApplyReleaseFilterToSearch] = useState<boolean>(true);
   const [tvSeriesReleaseFilter, setTvSeriesReleaseFilter] = useState<boolean>(false);
   const [tvEpisodeReleaseFilter, setTvEpisodeReleaseFilter] = useState<boolean>(false);
+  const [tvSeriesMinDays, setTvSeriesMinDays] = useState<number>(0);
+  const [tvEpisodeMinDays, setTvEpisodeMinDays] = useState<number>(0);
 
   const CONFIG_STORAGE_KEY = 'tmdb-addon-config';
 
@@ -133,6 +137,8 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
         applyReleaseFilterToSearch,
         tvSeriesReleaseFilter,
         tvEpisodeReleaseFilter,
+        tvSeriesMinDays,
+        tvEpisodeMinDays,
       };
       localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(config));
     } catch (error) {
@@ -205,6 +211,14 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
     if (config.applyReleaseFilterToSearch !== undefined) setApplyReleaseFilterToSearch(config.applyReleaseFilterToSearch === "true" || config.applyReleaseFilterToSearch === true);
     if (config.tvSeriesReleaseFilter !== undefined) setTvSeriesReleaseFilter(config.tvSeriesReleaseFilter === "true" || config.tvSeriesReleaseFilter === true);
     if (config.tvEpisodeReleaseFilter !== undefined) setTvEpisodeReleaseFilter(config.tvEpisodeReleaseFilter === "true" || config.tvEpisodeReleaseFilter === true);
+    if (config.tvSeriesMinDays !== undefined) {
+      const parsedTvSeriesDays = Number(config.tvSeriesMinDays);
+      setTvSeriesMinDays(Number.isFinite(parsedTvSeriesDays) && parsedTvSeriesDays > 0 ? Math.floor(parsedTvSeriesDays) : 0);
+    }
+    if (config.tvEpisodeMinDays !== undefined) {
+      const parsedTvEpisodeDays = Number(config.tvEpisodeMinDays);
+      setTvEpisodeMinDays(Number.isFinite(parsedTvEpisodeDays) && parsedTvEpisodeDays > 0 ? Math.floor(parsedTvEpisodeDays) : 0);
+    }
     if (config.searchEnabled !== undefined) setSearchEnabled(config.searchEnabled === "true" || config.searchEnabled === true);
 
     if (config.catalogs) {
@@ -314,6 +328,8 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
     applyReleaseFilterToSearch,
     tvSeriesReleaseFilter,
     tvEpisodeReleaseFilter,
+    tvSeriesMinDays,
+    tvEpisodeMinDays,
   });
 
   const value = {
@@ -349,6 +365,8 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
     applyReleaseFilterToSearch,
     tvSeriesReleaseFilter,
     tvEpisodeReleaseFilter,
+    tvSeriesMinDays,
+    tvEpisodeMinDays,
     setRpdbkey,
     setRpdbMediaTypes,
     setTopposterskey,
@@ -381,6 +399,8 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
     setApplyReleaseFilterToSearch,
     setTvSeriesReleaseFilter,
     setTvEpisodeReleaseFilter,
+    setTvSeriesMinDays,
+    setTvEpisodeMinDays,
     loadConfigFromUrl,
     saveConfigToStorage,
     restoreConfigFromHash,

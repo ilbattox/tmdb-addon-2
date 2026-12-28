@@ -28,6 +28,28 @@ function parseReleaseMinDays(config = {}) {
     return Number.isFinite(days) && days > 0 ? days : 0;
 }
 
+/**
+ * Parse the custom minimum days for the New TV Series filter.
+ * 0 (or missing/invalid) disables the age threshold.
+ * @param {Object} [config={}] - Addon configuration
+ * @returns {number}
+ */
+function parseTvSeriesMinDays(config = {}) {
+    const days = parseInt(config.tvSeriesMinDays, 10);
+    return Number.isFinite(days) && days > 0 ? days : 0;
+}
+
+/**
+ * Parse the custom minimum days for the New Episodes & Seasons filter.
+ * 0 (or missing/invalid) disables the age threshold.
+ * @param {Object} [config={}] - Addon configuration
+ * @returns {number}
+ */
+function parseTvEpisodeMinDays(config = {}) {
+    const days = parseInt(config.tvEpisodeMinDays, 10);
+    return Number.isFinite(days) && days > 0 ? days : 0;
+}
+
 function getDateDaysAgo(today, days) {
     const date = new Date(`${today}T00:00:00Z`);
     date.setUTCDate(date.getUTCDate() - days);
@@ -272,6 +294,8 @@ module.exports = {
     isMovieReleasedInRegion,
     isMovieReleasedDigitally,
     parseReleaseMinDays,
+    parseTvSeriesMinDays,
+    parseTvEpisodeMinDays,
     getDateDaysAgo,
     getEarliestReleaseDate,
     isReleaseOldEnough,

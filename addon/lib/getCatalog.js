@@ -10,6 +10,8 @@ const {
   isTvSeriesReleasedEnough,
   isTvEpisodeOldEnough,
   parseReleaseMinDays,
+  parseTvSeriesMinDays,
+  parseTvEpisodeMinDays,
   TV_AIR_INFO
 } = require("./releaseFilter");
 const { rateLimitedMapFiltered } = require("../utils/rateLimiter");
@@ -41,13 +43,15 @@ async function getCatalog(type, language, page, id, genre, config) {
   const isTvEpisodeFilterMode = (config.tvEpisodeReleaseFilter === "true" || config.tvEpisodeReleaseFilter === true);
   const userRegion = language && language.split('-')[1] ? language.split('-')[1] : null;
   const today = new Date().toISOString().split('T')[0];
-  const minDays = parseReleaseMinDays(config);
+  const movieMinDays = parseReleaseMinDays(config);
+  const tvSeriesMinDays = parseTvSeriesMinDays(config);
+  const tvEpisodeMinDays = parseTvEpisodeMinDays(config);
 
   if (type === "movie") {
-    console.log(`[releaseFilter] catalog=${id} digital=${isDigitalFilterMode} minDays=${minDays} strict=${isStrictMode} streaming=${isStreaming}`);
+    console.log(`[releaseFilter] catalog=${id} digital=${isDigitalFilterMode} minDays=${movieMinDays} strict=${isStrictMode} streaming=${isStreaming}`);
   }
   if (type === "series") {
-    console.log(`[releaseFilter] catalog=${id} tvSeries=${isTvSeriesFilterMode} tvEpisodes=${isTvEpisodeFilterMode} minDays=${minDays} strict=${isStrictMode} streaming=${isStreaming}`);
+    console.log(`[releaseFilter] catalog=${id} tvSeries=${isTvSeriesFilterMode} tvEpisodes=${isTvEpisodeFilterMode} tvSeriesMinDays=${tvSeriesMinDays} tvEpisodeMinDays=${tvEpisodeMinDays} strict=${isStrictMode} streaming=${isStreaming}`);
   }
 
   // Helper function to fetch and filter results
@@ -92,15 +96,15 @@ async function getCatalog(type, language, page, id, genre, config) {
         { batchSize: 5, delayMs: 200 }
       );
 
-      console.log(`[releaseFilter] catalog=${id} digital filter kept ${results.length}/${beforeDigital} (minDays=${minDays})`);
+      console.log(`[releaseFilter] catalog=${id} digital filter kept ${results.length}/${beforeDigital} (minDays=${movieMinDays})`);
     }
 
     // TV series filter (new series): runs on raw TMDB results (first_air_date), so it is
     // independent from "Return IMDb ID" and from strict region filtering
     if (type === "series" && isTvSeriesFilterMode && !isStreaming) {
       const beforeTvSeries = results.length;
-      results = results.filter((item) => isTvSeriesReleasedEnough(item.first_air_date, today, minDays));
-      console.log(`[releaseFilter] catalog=${id} tv series filter kept ${results.length}/${beforeTvSeries} (minDays=${minDays})`);
+      results = results.filter((item) => isTvSeriesReleasedEnough(item.first_air_date, today, tvSeriesMinDays));
+      console.log(`[releaseFilter] catalog=${id} tv series filter kept ${results.length}/${beforeTvSeries} (minDays=${tvSeriesMinDays})`);
     }
 
     let metas = await rateLimitedMapFiltered(
@@ -112,8 +116,8 @@ async function getCatalog(type, language, page, id, genre, config) {
     // TV episodes/seasons filter: uses the symbol-keyed air info attached by getCatalogPreview
     if (type === "series" && isTvEpisodeFilterMode && !isStreaming) {
       const beforeTvEpisodes = metas.length;
-      metas = metas.filter((meta) => isTvEpisodeOldEnough(meta[TV_AIR_INFO], today, minDays));
-      console.log(`[releaseFilter] catalog=${id} tv episode/season filter kept ${metas.length}/${beforeTvEpisodes} (minDays=${minDays})`);
+      metas = metas.filter((meta) => isTvEpisodeOldEnough(meta[TV_AIR_INFO], today, tvEpisodeMinDays));
+      console.log(`[releaseFilter] catalog=${id} tv episode/season filter kept ${metas.length}/${beforeTvEpisodes} (minDays=${tvEpisodeMinDays})`);
     }
 
     return metas;

@@ -37,6 +37,8 @@ interface AddonConfig {
   applyReleaseFilterToSearch?: boolean;
   tvSeriesReleaseFilter?: boolean;
   tvEpisodeReleaseFilter?: boolean;
+  tvSeriesMinDays?: number;
+  tvEpisodeMinDays?: number;
 }
 
 export function generateAddonUrl(config: AddonConfig): string {
@@ -76,6 +78,8 @@ export function generateAddonUrl(config: AddonConfig): string {
     applyReleaseFilterToSearch: typeof config.applyReleaseFilterToSearch === "boolean" ? String(config.applyReleaseFilterToSearch) : undefined,
     tvSeriesReleaseFilter: typeof config.tvSeriesReleaseFilter === "boolean" ? String(config.tvSeriesReleaseFilter) : undefined,
     tvEpisodeReleaseFilter: typeof config.tvEpisodeReleaseFilter === "boolean" ? String(config.tvEpisodeReleaseFilter) : undefined,
+    tvSeriesMinDays: typeof config.tvSeriesMinDays === "number" && config.tvSeriesMinDays > 0 ? config.tvSeriesMinDays : undefined,
+    tvEpisodeMinDays: typeof config.tvEpisodeMinDays === "number" && config.tvEpisodeMinDays > 0 ? config.tvEpisodeMinDays : undefined,
   };
 
   const cleanConfig = Object.fromEntries(
