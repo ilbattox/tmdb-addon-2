@@ -356,11 +356,10 @@ async function getSearch(id, type, language, query, config) {
 
   // Digital Release Filter
   const isDigitalFilterMode = (config.digitalReleaseFilter === "true" || config.digitalReleaseFilter === true);
-  const isStrictMode = (config.strictRegionFilter === "true" || config.strictRegionFilter === true);
   // Apply the release filter to search results unless explicitly disabled
   const applyReleaseFilterToSearch = !(config.applyReleaseFilterToSearch === "false" || config.applyReleaseFilterToSearch === false);
 
-  if (isDigitalFilterMode && !isStrictMode && type === "movie" && applyReleaseFilterToSearch) {
+  if (isDigitalFilterMode && type === "movie" && applyReleaseFilterToSearch) {
     const digitalChecks = await rateLimitedMapFiltered(
       searchResults,
       async (item) => {

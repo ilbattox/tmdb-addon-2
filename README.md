@@ -7,6 +7,7 @@ This repository is a fork of [mrcanelas/tmdb-addon](https://github.com/mrcanelas
 ### Digital Release Filter
 - New **"Minimum days since release"** setting (`digitalReleaseMinDays`, default `0` = disabled; selectable values: 30, 60, 90, 120, 180, 365 days). When the Digital Release Filter is active, movies released (digitally, or in cinemas when digital release data is missing) less than N days ago are excluded.
 - Movies **without digital release data are now excluded by default** (previously they were kept) and a warning is logged.
+- The Digital Release Filter is now applied on top of **Strict Region Filtering** when both are enabled (previously it was silently skipped whenever strict region filtering was active).
 - New **"Apply release filter to search results"** toggle (`applyReleaseFilterToSearch`, default enabled): when disabled, the release filter is not applied to `catalog` search results.
 - Fixed `digitalReleaseFilter` and the new settings not being encoded in the generated manifest URL.
 

@@ -61,8 +61,9 @@ async function getCatalog(type, language, page, id, genre, config) {
     }
 
     // Apply digital release filter for movies (global, any region) - independent from strict mode
+    // It applies on top of the strict region filter when both are enabled.
     // Skip for streaming catalogs since they already show only available content
-    if (type === "movie" && isDigitalFilterMode && !isStrictMode && !isStreaming) {
+    if (type === "movie" && isDigitalFilterMode && !isStreaming) {
       const digitalChecks = await rateLimitedMapFiltered(
         metas,
         async (meta) => {

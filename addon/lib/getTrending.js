@@ -53,7 +53,8 @@ async function getTrending(type, language, page, genre, config) {
     }
 
     // Apply digital release filter for movies (independent from strict mode)
-    if (isDigitalFilterMode && !isStrictMode && type === "movie") {
+    // It applies on top of the strict region filter when both are enabled
+    if (isDigitalFilterMode && type === "movie") {
       const digitalChecks = await rateLimitedMapFiltered(
         metas,
         async (meta) => {
