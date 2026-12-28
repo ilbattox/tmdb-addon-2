@@ -388,14 +388,15 @@ async function getSearch(id, type, language, query, config) {
     console.log(`[releaseFilter] search id=${id} digital filter kept ${searchResults.length}/${beforeDigital} (minDays=${config.digitalReleaseMinDays || 0})`);
   }
 
-  // TV Release Filters: new series (first air date) and new episodes/seasons
-  const isTvSeriesFilterMode = (config.tvSeriesReleaseFilter === "true" || config.tvSeriesReleaseFilter === true);
-  const isTvEpisodeFilterMode = (config.tvEpisodeReleaseFilter === "true" || config.tvEpisodeReleaseFilter === true);
+  // TV Release Filters: new series (first air date) and new episodes/seasons.
+  // Driven by their days value: 0 = disabled, > 0 = enabled with that threshold.
+  const tvSeriesMinDays = parseTvSeriesMinDays(config);
+  const tvEpisodeMinDays = parseTvEpisodeMinDays(config);
+  const isTvSeriesFilterMode = tvSeriesMinDays > 0;
+  const isTvEpisodeFilterMode = tvEpisodeMinDays > 0;
 
   if (type === "series" && applyReleaseFilterToSearch && (isTvSeriesFilterMode || isTvEpisodeFilterMode)) {
     const today = new Date().toISOString().split('T')[0];
-    const tvSeriesMinDays = parseTvSeriesMinDays(config);
-    const tvEpisodeMinDays = parseTvEpisodeMinDays(config);
     const beforeTv = searchResults.length;
 
     // Fallback: if the air info was lost (e.g. meta restored from a JSON cache),
@@ -434,7 +435,7 @@ async function getSearch(id, type, language, query, config) {
       return true;
     });
 
-    console.log(`[releaseFilter] search id=${id} tv filter kept ${searchResults.length}/${beforeTv} (tvSeriesMinDays=${tvSeriesMinDays}, tvEpisodeMinDays=${tvEpisodeMinDays}, tvSeries=${isTvSeriesFilterMode}, tvEpisodes=${isTvEpisodeFilterMode})`);
+    console.log(`[releaseFilter] search id=${id} tv filter kept ${searchResults.length}/${beforeTv} (tvSeriesMinDays=${tvSeriesMinDays}, tvEpisodeMinDays=${tvEpisodeMinDays})`);
   }
 
   // Cleanup: Remove tmdb_id if we added it, to clean up the response?

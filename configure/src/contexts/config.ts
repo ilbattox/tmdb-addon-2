@@ -55,8 +55,6 @@ export type ConfigContextType = {
   digitalReleaseFilter: boolean;
   digitalReleaseMinDays: number;
   applyReleaseFilterToSearch: boolean;
-  tvSeriesReleaseFilter: boolean;
-  tvEpisodeReleaseFilter: boolean;
   tvSeriesMinDays: number;
   tvEpisodeMinDays: number;
   setRpdbkey: (rpdbkey: string) => void;
@@ -89,8 +87,6 @@ export type ConfigContextType = {
   setDigitalReleaseFilter: (enable: boolean) => void;
   setDigitalReleaseMinDays: (days: number) => void;
   setApplyReleaseFilterToSearch: (enable: boolean) => void;
-  setTvSeriesReleaseFilter: (enable: boolean) => void;
-  setTvEpisodeReleaseFilter: (enable: boolean) => void;
   setTvSeriesMinDays: (days: number) => void;
   setTvEpisodeMinDays: (days: number) => void;
   loadConfigFromUrl: () => void;

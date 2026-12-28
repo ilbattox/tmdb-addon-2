@@ -35,8 +35,6 @@ interface AddonConfig {
   digitalReleaseFilter?: boolean;
   digitalReleaseMinDays?: number;
   applyReleaseFilterToSearch?: boolean;
-  tvSeriesReleaseFilter?: boolean;
-  tvEpisodeReleaseFilter?: boolean;
   tvSeriesMinDays?: number;
   tvEpisodeMinDays?: number;
 }
@@ -76,8 +74,6 @@ export function generateAddonUrl(config: AddonConfig): string {
     digitalReleaseFilter: typeof config.digitalReleaseFilter === "boolean" ? String(config.digitalReleaseFilter) : undefined,
     digitalReleaseMinDays: typeof config.digitalReleaseMinDays === "number" && config.digitalReleaseMinDays > 0 ? config.digitalReleaseMinDays : undefined,
     applyReleaseFilterToSearch: typeof config.applyReleaseFilterToSearch === "boolean" ? String(config.applyReleaseFilterToSearch) : undefined,
-    tvSeriesReleaseFilter: typeof config.tvSeriesReleaseFilter === "boolean" ? String(config.tvSeriesReleaseFilter) : undefined,
-    tvEpisodeReleaseFilter: typeof config.tvEpisodeReleaseFilter === "boolean" ? String(config.tvEpisodeReleaseFilter) : undefined,
     tvSeriesMinDays: typeof config.tvSeriesMinDays === "number" && config.tvSeriesMinDays > 0 ? config.tvSeriesMinDays : undefined,
     tvEpisodeMinDays: typeof config.tvEpisodeMinDays === "number" && config.tvEpisodeMinDays > 0 ? config.tvEpisodeMinDays : undefined,
   };

@@ -57,8 +57,6 @@ const Others = () => {
   const { digitalReleaseFilter, setDigitalReleaseFilter } = useConfig();
   const { digitalReleaseMinDays, setDigitalReleaseMinDays } = useConfig();
   const { applyReleaseFilterToSearch, setApplyReleaseFilterToSearch } = useConfig();
-  const { tvSeriesReleaseFilter, setTvSeriesReleaseFilter } = useConfig();
-  const { tvEpisodeReleaseFilter, setTvEpisodeReleaseFilter } = useConfig();
   const { tvSeriesMinDays, setTvSeriesMinDays } = useConfig();
   const { tvEpisodeMinDays, setTvEpisodeMinDays } = useConfig();
 
@@ -171,18 +169,15 @@ const Others = () => {
               New TV Series Filter
             </h1>
             <p className="text-gray-500 text-sm">
-              Hide TV series whose first episode aired less than this many days ago (or hasn't aired yet). Set a custom number of days; 0 disables the age threshold.
+              Hide TV series whose first episode aired less than this many days ago (or hasn't aired yet). Set a custom number of days; 0 disables the filter.
             </p>
             <LatestReleasesHint />
           </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <DaysInput
-              value={tvSeriesMinDays}
-              onChange={setTvSeriesMinDays}
-              label="Minimum days since TV series premiere"
-            />
-            <Switch checked={tvSeriesReleaseFilter} onCheckedChange={setTvSeriesReleaseFilter} />
-          </div>
+          <DaysInput
+            value={tvSeriesMinDays}
+            onChange={setTvSeriesMinDays}
+            label="Minimum days since TV series premiere"
+          />
         </Card>
         <Card className="flex flex-row items-center justify-between gap-4 p-4 sm:p-6 hover:shadow-lg transition-shadow cursor-pointer">
           <div className="space-y-0.5">
@@ -190,18 +185,15 @@ const Others = () => {
               New Episodes &amp; Seasons Filter
             </h1>
             <p className="text-gray-500 text-sm">
-              Hide TV series that had a new episode or a new season released less than this many days ago (specials are ignored). Set a custom number of days (must be greater than 0 to have effect).
+              Hide TV series that had a new episode or a new season released less than this many days ago (specials are ignored). Set a custom number of days; 0 disables the filter.
             </p>
             <LatestReleasesHint />
           </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <DaysInput
-              value={tvEpisodeMinDays}
-              onChange={setTvEpisodeMinDays}
-              label="Minimum days since last TV episode or season"
-            />
-            <Switch checked={tvEpisodeReleaseFilter} onCheckedChange={setTvEpisodeReleaseFilter} />
-          </div>
+          <DaysInput
+            value={tvEpisodeMinDays}
+            onChange={setTvEpisodeMinDays}
+            label="Minimum days since last TV episode or season"
+          />
         </Card>
         <Card className="flex flex-row items-center justify-between p-4 sm:p-6 hover:shadow-lg transition-shadow cursor-pointer">
           <div className="space-y-0.5">

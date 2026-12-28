@@ -21,19 +21,20 @@ async function getTrending(type, language, page, genre, config) {
 
   const isStrictMode = (config.strictRegionFilter === "true" || config.strictRegionFilter === true);
   const isDigitalFilterMode = (config.digitalReleaseFilter === "true" || config.digitalReleaseFilter === true);
-  const isTvSeriesFilterMode = (config.tvSeriesReleaseFilter === "true" || config.tvSeriesReleaseFilter === true);
-  const isTvEpisodeFilterMode = (config.tvEpisodeReleaseFilter === "true" || config.tvEpisodeReleaseFilter === true);
   const region = language && language.split('-')[1] ? language.split('-')[1] : null;
   const today = new Date().toISOString().split('T')[0];
   const movieMinDays = parseReleaseMinDays(config);
   const tvSeriesMinDays = parseTvSeriesMinDays(config);
   const tvEpisodeMinDays = parseTvEpisodeMinDays(config);
+  // TV filters are driven by their days value: 0 = disabled, > 0 = enabled with that threshold
+  const isTvSeriesFilterMode = tvSeriesMinDays > 0;
+  const isTvEpisodeFilterMode = tvEpisodeMinDays > 0;
 
   if (type === "movie") {
     console.log(`[releaseFilter] trending digital=${isDigitalFilterMode} minDays=${movieMinDays} strict=${isStrictMode}`);
   }
   if (type === "series") {
-    console.log(`[releaseFilter] trending tvSeries=${isTvSeriesFilterMode} tvEpisodes=${isTvEpisodeFilterMode} tvSeriesMinDays=${tvSeriesMinDays} tvEpisodeMinDays=${tvEpisodeMinDays} strict=${isStrictMode}`);
+    console.log(`[releaseFilter] trending tvSeriesMinDays=${tvSeriesMinDays} tvEpisodeMinDays=${tvEpisodeMinDays} strict=${isStrictMode}`);
   }
   const needsExtraFetch = (type === "movie" && (isStrictMode || isDigitalFilterMode)) ||
     (type === "series" && (isTvSeriesFilterMode || isTvEpisodeFilterMode));

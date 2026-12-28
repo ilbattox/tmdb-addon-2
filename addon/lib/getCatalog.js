@@ -39,19 +39,20 @@ async function getCatalog(type, language, page, id, genre, config) {
   const isStreaming = Object.keys(CATALOG_TYPES.streaming).includes(providerId);
   const isStrictMode = (config.strictRegionFilter === "true" || config.strictRegionFilter === true);
   const isDigitalFilterMode = (config.digitalReleaseFilter === "true" || config.digitalReleaseFilter === true);
-  const isTvSeriesFilterMode = (config.tvSeriesReleaseFilter === "true" || config.tvSeriesReleaseFilter === true);
-  const isTvEpisodeFilterMode = (config.tvEpisodeReleaseFilter === "true" || config.tvEpisodeReleaseFilter === true);
   const userRegion = language && language.split('-')[1] ? language.split('-')[1] : null;
   const today = new Date().toISOString().split('T')[0];
   const movieMinDays = parseReleaseMinDays(config);
   const tvSeriesMinDays = parseTvSeriesMinDays(config);
   const tvEpisodeMinDays = parseTvEpisodeMinDays(config);
+  // TV filters are driven by their days value: 0 = disabled, > 0 = enabled with that threshold
+  const isTvSeriesFilterMode = tvSeriesMinDays > 0;
+  const isTvEpisodeFilterMode = tvEpisodeMinDays > 0;
 
   if (type === "movie") {
     console.log(`[releaseFilter] catalog=${id} digital=${isDigitalFilterMode} minDays=${movieMinDays} strict=${isStrictMode} streaming=${isStreaming}`);
   }
   if (type === "series") {
-    console.log(`[releaseFilter] catalog=${id} tvSeries=${isTvSeriesFilterMode} tvEpisodes=${isTvEpisodeFilterMode} tvSeriesMinDays=${tvSeriesMinDays} tvEpisodeMinDays=${tvEpisodeMinDays} strict=${isStrictMode} streaming=${isStreaming}`);
+    console.log(`[releaseFilter] catalog=${id} tvSeriesMinDays=${tvSeriesMinDays} tvEpisodeMinDays=${tvEpisodeMinDays} strict=${isStrictMode} streaming=${isStreaming}`);
   }
 
   // Helper function to fetch and filter results

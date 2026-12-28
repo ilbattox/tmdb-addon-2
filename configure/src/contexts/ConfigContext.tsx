@@ -50,8 +50,6 @@ export type ImportedConfig = {
   digitalReleaseFilter?: boolean | string;
   digitalReleaseMinDays?: number | string;
   applyReleaseFilterToSearch?: boolean | string;
-  tvSeriesReleaseFilter?: boolean | string;
-  tvEpisodeReleaseFilter?: boolean | string;
   tvSeriesMinDays?: number | string;
   tvEpisodeMinDays?: number | string;
   searchEnabled?: boolean | string;
@@ -95,8 +93,6 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
   const [digitalReleaseFilter, setDigitalReleaseFilter] = useState(false);
   const [digitalReleaseMinDays, setDigitalReleaseMinDays] = useState<number>(0);
   const [applyReleaseFilterToSearch, setApplyReleaseFilterToSearch] = useState<boolean>(true);
-  const [tvSeriesReleaseFilter, setTvSeriesReleaseFilter] = useState<boolean>(false);
-  const [tvEpisodeReleaseFilter, setTvEpisodeReleaseFilter] = useState<boolean>(false);
   const [tvSeriesMinDays, setTvSeriesMinDays] = useState<number>(0);
   const [tvEpisodeMinDays, setTvEpisodeMinDays] = useState<number>(0);
 
@@ -135,8 +131,6 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
         digitalReleaseFilter,
         digitalReleaseMinDays,
         applyReleaseFilterToSearch,
-        tvSeriesReleaseFilter,
-        tvEpisodeReleaseFilter,
         tvSeriesMinDays,
         tvEpisodeMinDays,
       };
@@ -209,8 +203,6 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
       setDigitalReleaseMinDays(Number.isFinite(parsedMinDays) && parsedMinDays > 0 ? parsedMinDays : 0);
     }
     if (config.applyReleaseFilterToSearch !== undefined) setApplyReleaseFilterToSearch(config.applyReleaseFilterToSearch === "true" || config.applyReleaseFilterToSearch === true);
-    if (config.tvSeriesReleaseFilter !== undefined) setTvSeriesReleaseFilter(config.tvSeriesReleaseFilter === "true" || config.tvSeriesReleaseFilter === true);
-    if (config.tvEpisodeReleaseFilter !== undefined) setTvEpisodeReleaseFilter(config.tvEpisodeReleaseFilter === "true" || config.tvEpisodeReleaseFilter === true);
     if (config.tvSeriesMinDays !== undefined) {
       const parsedTvSeriesDays = Number(config.tvSeriesMinDays);
       setTvSeriesMinDays(Number.isFinite(parsedTvSeriesDays) && parsedTvSeriesDays > 0 ? Math.floor(parsedTvSeriesDays) : 0);
@@ -326,8 +318,6 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
     digitalReleaseFilter,
     digitalReleaseMinDays,
     applyReleaseFilterToSearch,
-    tvSeriesReleaseFilter,
-    tvEpisodeReleaseFilter,
     tvSeriesMinDays,
     tvEpisodeMinDays,
   });
@@ -363,8 +353,6 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
     digitalReleaseFilter,
     digitalReleaseMinDays,
     applyReleaseFilterToSearch,
-    tvSeriesReleaseFilter,
-    tvEpisodeReleaseFilter,
     tvSeriesMinDays,
     tvEpisodeMinDays,
     setRpdbkey,
@@ -397,8 +385,6 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
     setDigitalReleaseFilter,
     setDigitalReleaseMinDays,
     setApplyReleaseFilterToSearch,
-    setTvSeriesReleaseFilter,
-    setTvEpisodeReleaseFilter,
     setTvSeriesMinDays,
     setTvEpisodeMinDays,
     loadConfigFromUrl,
